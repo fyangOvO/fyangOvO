@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>縹緲 · 凡人錄</title>
+  <link rel="stylesheet" href="src/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>縹緲 · 凡人錄</h1>
+    <div class="actions">
+      <button id="btn-new" class="btn" type="button">新檔</button>
+      <button id="btn-save" class="btn" type="button">存檔</button>
+      <button id="btn-load" class="btn" type="button">讀檔</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="panel">
+        <h2>人物</h2>
+        <div id="state-panel" class="stat"></div>
+      </section>
+      <section class="panel grow">
+        <h2>見聞</h2>
+        <ol id="journal-panel" class="journal"></ol>
+      </section>
+    </aside>
+
+    <section class="panel dlg-panel">
+      <div id="toast" class="toast" hidden></div>
+      <div id="dlg-panel" class="dlg-mount"></div>
+    </section>
+  </main>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+{
+  "version": 2,
+  "activities": [
+    {
+      "id": "labor",
+      "label": "幫工挑水",
+      "hint": "一日三文，換一身臭汗",
+      "effects": [
+        { "op": "add", "path": "player.money", "value": 3 },
+        { "op": "add", "path": "player.hp", "value": -4 },
+        { "op": "log", "text": "挑水一日，得三文。" }
+      ],
+      "journal": "替陳家挑了一日水，三文錢。",
+      "eventChance": 0.4
+    },
+    {
+      "id": "train",
+      "label": "劈柴練體",
+      "hint": "筋骨是要養的，也是要磨的",
+      "effects": [
+        { "op": "add", "path": "player.body", "value": 1 },
+        { "op": "add", "path": "player.hp", "value": -5 },
+        { "op": "log", "text": "劈柴兩擔，手臂發脹。" }
+      ],
+      "journal": "劈了一日柴。手上添了新繭。",
+      "eventChance": 0.3
+    },
+    {
+      "id": "meditate",
+      "label": "照殘卷吐納",
+      "hint": "氣沉丹田，不可急",
+      "expr": "flags.has_scroll == true",
+      "effects": [
+        { "op": "add", "path": "player.hp", "value": 6 },
+        { "op": "roll", "p": 0.35, "then": [{ "op": "add", "path": "player.insight", "value": 1 }] },
+        { "op": "log", "text": "坐了一夜。小腹裡的熱比昨夜多留了一息。" }
+      ],
+      "journal": "夜裡照殘卷吐納，坐到雞叫。",
+      "eventChance": 0.25
+    },
+    {
+      "id": "market",
+      "label": "去縣城趕集",
+      "hint": "人多，事也多",
+      "effects": [
+        { "op": "add", "path": "player.money", "value": -2 },
+        { "op": "add", "path": "player.hp", "value": -3 },
+        { "op": "log", "text": "走了一趟縣城，腳底起泡。" }
+      ],
+      "journal": "去縣城趕集，看了半日熱鬧。",
+      "eventChance": 0.55
+    },
+    {
+      "id": "gather",
+      "label": "上後山撿柴採藥",
+      "hint": "山的裡頭，比外頭深",
+      "effects": [
+        { "op": "add", "path": "player.money", "value": 2 },
+        { "op": "add", "path": "player.hp", "value": -4 },
+        { "op": "log", "text": "上山半日，背回一捆柴、一把草藥。" }
+      ],
+      "journal": "上後山撿柴，順手採了兩把草藥。",
+      "eventChance": 0.6
+    },
+    {
+      "id": "rest",
+      "label": "歇一日",
+      "hint": "什麼也不做",
+      "effects": [
+        { "op": "add", "path": "player.hp", "value": 10 },
+        { "op": "log", "text": "睡到日上三竿。" }
+      ],
+      "journal": "歇了一日，什麼也沒做。",
+      "eventChance": 0.2
+    }
+  ],
+  "events": [
+    {
+      "id": "northman",
+      "title": "北邊來人",
+      "weight": 3,
+      "pool": [],
+      "node": "evt_northman",
+      "journal": "北邊來了三個騎馬的人。"
+    },
+    {
+      "id": "stranger_ask",
+      "title": "打聽石頭的人",
+      "weight": 4,
+      "expr": "flags.stone_taken == true",
+      "node": "evt_stranger_ask",
+      "journal": "有人在井邊打聽撿到的東西。"
+    },
+    {
+      "id": "wolf",
+      "title": "後山遇狼",
+      "weight": 2,
+      "pool": ["gather", "train"],
+      "node": "evt_wolf",
+      "journal": "後山遇上狼。"
+    },
+    {
+      "id": "granny",
+      "title": "鄰家阿婆",
+      "weight": 2,
+      "once": true,
+      "node": "evt_granny",
+      "journal": "隔壁阿婆病了。"
+    },
+    {
+      "id": "festival",
+      "title": "年關",
+      "weight": 2,
+      "expr": "day >= 30",
+      "once": true,
+      "node": "evt_festival",
+      "journal": "年關到了。"
+    },
+    {
+      "id": "rain_leak",
+      "title": "漏雨",
+      "weight": 5,
+      "pool": ["rest", "labor", "train", "meditate"],
+      "lines": [
+        "半夜下雨，屋頂漏了三處。你把鍋碗都拿出來接。",
+        "天亮時雨停了，地上濕了一片。"
+      ],
+      "effects": [
+        { "op": "add", "path": "player.hp", "value": -3 },
+        { "op": "add", "path": "player.money", "value": -2 }
+      ],
+      "journal": "夜裡漏雨，鍋碗全用來接水，還是濕了半間屋。"
+    },
+    {
+      "id": "river_flood",
+      "title": "河水漲了",
+      "weight": 3,
+      "pool": ["labor", "gather", "market"],
+      "lines": [
+        "上游下了幾天雨，河水一夜之間漲到石階第三級。",
+        "有人家的柴堆被沖走了。你幫著拉了兩趟。"
+      ],
+      "effects": [
+        { "op": "add", "path": "player.fame", "value": 1 },
+        { "op": "add", "path": "player.hp", "value": -5 }
+      ],
+      "journal": "河水漲了，幫著村裡拉柴堆，累得直不起腰。"
+    },
+    {
+      "id": "snake",
+      "title": "石縫裡的蛇",
+      "weight": 3,
+      "pool": ["gather"],
+      "lines": [
+        "石縫裡有東西滑了一下。是一條青蛇，有手腕粗。",
+        "它沒咬你，只是慢慢盤起來，看著你。"
+      ],
+      "effects": [
+        { "op": "add", "path": "player.hp", "value": -6 },
+        { "op": "journal", "text": "後山石縫裡遇一條青蛇。它沒咬人，你退了出來。" }
+      ],
+      "journal": "石縫裡遇蛇，退了出來。"
+    },
+    {
+      "id": "price_rise",
+      "title": "鹽貴了",
+      "weight": 4,
+      "pool": ["market"],
+      "lines": [
+        "鹽行的伙計說，北路不好走，鹽要漲價。",
+        "排隊的人從門口一直排到街尾。"
+      ],
+      "effects": [
+        { "op": "add", "path": "player.money", "value": -3 }
+      ],
+      "journal": "縣城的鹽漲價了，多花了三文。"
+    },
+    {
+      "id": "escort_pass",
+      "title": "鏢局過村",
+      "weight": 3,
+      "expr": "flags.joined_escort == true",
+      "lines": [
+        "一隊鏢車從村口過。領頭的是你搬過貨的那個趟子手。",
+        "他扔給你半塊餅：「北邊那條路，還是別走。」"
+      ],
+      "effects": [
+        { "op": "add", "path": "player.hp", "value": 4 },
+        { "op": "add", "path": "player.fame", "value": 1 }
+      ],
+      "journal": "鏢局的人從村口過，扔了半塊餅給我，說北路還是別走。"
+    },
+    {
+      "id": "white_dream",
+      "title": "夢裡的白光",
+      "weight": 3,
+      "pool": ["rest", "meditate"],
+      "lines": [
+        "夜裡做夢。夢裡有一道白光從東邊山頭過去，很慢。",
+        "白光上沒有人。你站在河邊，河裡的水倒著流。",
+        "醒來時天還沒亮。"
+      ],
+      "effects": [
+        { "op": "add", "path": "player.insight", "value": 1 },
+        { "op": "journal", "text": "夢見一道白光從東邊山頭過去，河裡的水倒著流。" }
+      ],
+      "journal": "夢見白光。"
+    },
+    {
+      "id": "old_well",
+      "title": "井底的石頭",
+      "weight": 2,
+      "expr": "flags.stone_left == true",
+      "lines": [
+        "井水忽然變澀。有人下井去看，說井底多了一塊暗紅的石頭。",
+        "撈上來，太陽一曬就裂成灰。",
+        "你站在井邊，手心莫名地熱了一下。"
+      ],
+      "effects": [
+        { "op": "add", "path": "player.insight", "value": 2 },
+        { "op": "journal", "text": "井底多了一塊暗紅石頭，撈上來曬成灰。我手心熱了一下。" }
+      ],
+      "journal": "井底撈出一塊暗紅石頭，曬成灰。"
+    },
+    {
+      "id": "quiet_day",
+      "title": "無事",
+      "weight": 8,
+      "lines": ["這一日無事。狗在樹下睡了一整天。"],
+      "effects": [],
+      "journal": "無事的一日。"
+    }
+  ]
+}

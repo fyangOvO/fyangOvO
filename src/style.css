@@ -1,0 +1,380 @@
+:root {
+  --ink: #14110f;
+  --ink-soft: #2a2420;
+  --paper: #ece4d6;
+  --paper-dim: #ddd2c0;
+  --line: rgba(20, 17, 15, 0.18);
+  --accent: #8c2f22;
+  --jade: #3f5f52;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: "Songti TC", "Noto Serif TC", "Source Han Serif TC", "STSong", "SimSun", serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 24px;
+  border-bottom: 1px solid rgba(236, 228, 214, 0.14);
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 0.18em;
+  font-weight: 500;
+  color: var(--paper);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid rgba(236, 228, 214, 0.28);
+  background: transparent;
+  color: var(--paper);
+  padding: 7px 16px;
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: rgba(236, 228, 214, 0.1);
+  border-color: rgba(236, 228, 214, 0.6);
+}
+
+.btn:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+}
+
+.btn.choice {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  border-color: rgba(236, 228, 214, 0.22);
+  line-height: 1.6;
+}
+
+.btn.choice:hover:not(:disabled) {
+  border-color: var(--paper);
+  background: rgba(236, 228, 214, 0.08);
+}
+
+.btn.choice::before {
+  content: "›";
+  margin-right: 10px;
+  color: var(--accent);
+}
+
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 18px;
+  padding: 18px 24px 28px;
+  min-height: 0;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    order: 2;
+  }
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+.panel {
+  border: 1px solid rgba(236, 228, 214, 0.16);
+  padding: 16px 18px;
+  background: rgba(236, 228, 214, 0.03);
+  border-radius: 2px;
+  min-height: 0;
+}
+
+.panel h2 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  color: rgba(236, 228, 214, 0.5);
+}
+
+.panel.grow {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 人物 */
+.stat {
+  display: grid;
+  gap: 9px;
+  font-size: 14px;
+}
+
+.stat-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px dotted var(--line);
+}
+
+.stat-row .k {
+  color: rgba(236, 228, 214, 0.55);
+  letter-spacing: 0.12em;
+  font-size: 13px;
+}
+
+.stat-row .v {
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  height: 3px;
+  background: rgba(236, 228, 214, 0.14);
+  margin-top: 2px;
+}
+
+.bar > i {
+  display: block;
+  height: 100%;
+  background: var(--jade);
+}
+
+/* 見聞 */
+.journal {
+  margin: 0;
+  padding: 0 0 0 4px;
+  list-style: none;
+  overflow-y: auto;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: rgba(236, 228, 214, 0.78);
+}
+
+.journal li {
+  padding: 7px 0 7px 14px;
+  border-left: 1px solid rgba(236, 228, 214, 0.16);
+  position: relative;
+}
+
+.journal li::before {
+  content: "";
+  position: absolute;
+  left: -2.5px;
+  top: 16px;
+  width: 4px;
+  height: 4px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.journal .day {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: rgba(236, 228, 214, 0.4);
+}
+
+.journal .empty {
+  border: none;
+  padding-left: 0;
+  color: rgba(236, 228, 214, 0.35);
+}
+
+.journal .empty::before {
+  display: none;
+}
+
+/* 對話 */
+.dlg-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 520px;
+  padding: 30px 38px 34px;
+  background: linear-gradient(180deg, rgba(236, 228, 214, 0.05), rgba(236, 228, 214, 0.02));
+  overflow-y: auto;
+}
+
+.dlg-mount {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.scene-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  color: rgba(236, 228, 214, 0.42);
+  margin-bottom: 26px;
+}
+
+.scene-line::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(236, 228, 214, 0.14);
+}
+
+.speaker {
+  font-size: 15px;
+  color: var(--accent);
+  letter-spacing: 0.18em;
+  margin-bottom: 14px;
+}
+
+.lines p {
+  margin: 0 0 16px;
+  font-size: 17px;
+  line-height: 2.05;
+  letter-spacing: 0.03em;
+  color: rgba(236, 228, 214, 0.92);
+  text-indent: 2em;
+}
+
+.lines p:first-child {
+  text-indent: 0;
+}
+
+.lines p.narr {
+  color: rgba(236, 228, 214, 0.8);
+}
+
+.picks {
+  margin-top: auto;
+  padding-top: 26px;
+  max-width: 720px;
+}
+
+.picks .label {
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  color: rgba(236, 228, 214, 0.38);
+  margin-bottom: 12px;
+}
+
+.free-head {
+  font-size: 13px;
+  letter-spacing: 0.28em;
+  color: rgba(236, 228, 214, 0.45);
+  margin-bottom: 18px;
+}
+
+.free-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.act {
+  border: 1px solid rgba(236, 228, 214, 0.2);
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.act:hover:not(:disabled) {
+  border-color: rgba(236, 228, 214, 0.65);
+  background: rgba(236, 228, 214, 0.07);
+}
+
+.act:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.act b {
+  display: block;
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.act span {
+  font-size: 12.5px;
+  color: rgba(236, 228, 214, 0.5);
+}
+
+.daily-log {
+  border-top: 1px solid rgba(236, 228, 214, 0.14);
+  padding-top: 18px;
+  font-size: 14px;
+  line-height: 1.9;
+  color: rgba(236, 228, 214, 0.7);
+}
+
+.daily-log p {
+  margin: 0 0 8px;
+}
+
+.daily-log p::before {
+  content: "·";
+  margin-right: 8px;
+  color: var(--accent);
+}
+
+.toast {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  border: 1px solid rgba(236, 228, 214, 0.3);
+  background: rgba(20, 17, 15, 0.94);
+  padding: 8px 14px;
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  color: rgba(236, 228, 214, 0.85);
+  z-index: 5;
+}
+
+.toast.err {
+  border-color: var(--accent);
+  color: #e7b5a8;
+}

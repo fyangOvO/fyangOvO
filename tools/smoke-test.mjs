@@ -1,0 +1,310 @@
+/**
+ * 冒煙測試（零依賴，node tools/smoke-test.mjs）。
+ * 不開瀏覽器，直接跑引擎：走完主線、遍歷所有分支、存讀檔來回、連跑 120 日、
+ * 逐個進入事件節點。任何一步拋錯或斷言失敗即整體失敗。
+ */
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Game } from '../src/engine/game.js';
+import { testExpr } from '../src/engine/state.js';
+import { SAVE_KEY, BAK_KEY } from '../src/engine/save.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dialogue = JSON.parse(readFileSync(path.join(root, 'data/dialogue.json'), 'utf8'));
+const events = JSON.parse(readFileSync(path.join(root, 'data/events.json'), 'utf8'));
+
+function memoryStorage() {
+  const map = new Map();
+  return {
+    map,
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => map.set(k, String(v)),
+    removeItem: (k) => map.delete(k),
+    clear: () => map.clear()
+  };
+}
+
+let passed = 0;
+const failures = [];
+
+function check(name, fn) {
+  try {
+    fn();
+    passed += 1;
+    console.log('  ✓ ' + name);
+  } catch (err) {
+    failures.push({ name, err });
+    console.log('  × ' + name + ' → ' + err.message);
+  }
+}
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg || '斷言失敗');
+}
+
+function makeGame(storage, seed = 20261210) {
+  const g = new Game({ dialogue, events, storage: storage || memoryStorage() });
+  g.newGame(seed);
+  return g;
+}
+
+/** 把劇情模式一路點完，回到日常。 */
+function drain(game, limit = 300) {
+  let guard = 0;
+  while (game.state.mode === 'story' && guard < limit) {
+    const view = game.view();
+    if (view.choices.length > 0) game.choose(view.choices[0].id);
+    else game.advance();
+    guard += 1;
+  }
+  if (guard >= limit) throw new Error('劇情走不完，疑似死循環');
+}
+
+function cloneGame(game, storage) {
+  const g = new Game({ dialogue, events, storage });
+  g.state = JSON.parse(JSON.stringify(game.state));
+  g._rebuildRng();
+  return g;
+}
+
+console.log('\n[1] 新檔');
+check('新檔落在起始節點、處於劇情模式', () => {
+  const g = makeGame();
+  const view = g.view();
+  assert(g.state.nodeId === dialogue.startNode, '節點不對');
+  assert(view.mode === 'story', '模式不對');
+  assert(view.lines.length > 0, '沒有台詞');
+});
+
+console.log('\n[2] 主線走到日常');
+check('一路選擇 + 繼續，可以走到 free 模式', () => {
+  const g = makeGame();
+  let guard = 0;
+  while (g.state.mode === 'story' && guard < 200) {
+    const view = g.view();
+    assert(view.mode === 'story');
+    if (view.choices.length > 0) g.choose(view.choices[0].id);
+    else g.advance();
+    guard += 1;
+  }
+  assert(guard < 200, '主線沒有結束，疑似死循環');
+  assert(g.state.mode === 'free', '沒有回到日常模式');
+  assert(g.state.day >= 1, '日期異常');
+  assert(g.state.journal.length > 0, '沒有寫入見聞');
+});
+
+console.log('\n[3] 分支遍歷');
+check('所有非事件節點都能走到', () => {
+  // 事件節點從活動隨機觸發，不屬於主線；連它的後續節點一起排除。
+  const eventOnly = new Set();
+  const seeds = (events.events || []).map((e) => e.node).filter(Boolean);
+  const queue = [...seeds];
+  while (queue.length) {
+    const cur = queue.pop();
+    if (!cur || eventOnly.has(cur) || !dialogue.nodes[cur]) continue;
+    eventOnly.add(cur);
+    const node = dialogue.nodes[cur];
+    if (node.next) queue.push(node.next);
+    for (const c of node.choices || []) if (c.next) queue.push(c.next);
+  }
+
+  const visited = new Set();
+  const storages = [];
+
+  function walk(game, depth) {
+    let guard = 0;
+    while (guard < 300) {
+      guard += 1;
+      const node = game.currentNode();
+      if (!node) {
+        visited.add(null);
+        return;
+      }
+      visited.add(game.state.nodeId);
+      let choices = [];
+      try {
+        choices = (node.choices || [])
+          .filter((c) => !(c.once && game.state.usedChoices.includes(c.id)))
+          .filter((c) => testExpr(c.expr, game.state, game.rng));
+      } catch (err) {
+        throw new Error(`節點 ${game.state.nodeId} 的選項條件求值失敗: ${err.message}`);
+      }
+
+      if (choices.length > 0 && depth < 12) {
+        for (const alt of choices.slice(1)) {
+          const store = memoryStorage();
+          storages.push(store);
+          const branch = cloneGame(game, store);
+          branch.choose(alt.id);
+          walk(branch, depth + 1);
+        }
+        game.choose(choices[0].id);
+        continue;
+      }
+      if (node.next) {
+        game.advance();
+        continue;
+      }
+      return;
+    }
+    throw new Error('遍歷時疑似死循環');
+  }
+
+  walk(makeGame(memoryStorage()), 0);
+
+  const missing = Object.keys(dialogue.nodes).filter((id) => {
+    if (eventOnly.has(id)) return false;
+    return !visited.has(id);
+  });
+  assert(missing.length === 0, '走不到的節點: ' + missing.join(', '));
+});
+
+console.log('\n[4] 事件節點');
+check('每個事件節點都能進入並結束', () => {
+  for (const evt of events.events || []) {
+    if (!evt.node) continue;
+    const g = makeGame(memoryStorage());
+    g._enter(evt.node, true);
+    let guard = 0;
+    while (g.state.mode === 'story' && guard < 80) {
+      const view = g.view();
+      if (view.choices.length > 0) g.choose(view.choices[0].id);
+      else g.advance();
+      guard += 1;
+    }
+    assert(guard < 80, `事件節點 ${evt.node} 走不出去`);
+    assert(g.state.mode === 'free', `事件節點 ${evt.node} 沒有回到日常`);
+  }
+});
+
+console.log('\n[5] 存讀檔');
+check('存檔後讀回，節點與屬性完全一致（不重複結算 onEnter）', () => {
+  const store = memoryStorage();
+  const g = makeGame(store);
+
+  // 沿固定路線走到 practice_2：這個節點的 onEnter 會加氣血上限與體魄，
+  // 若讀檔時重跑一次，數值會多一份，測試就會抓到。
+  const ops = [
+    ['advance'],
+    ['choose', 'take'],
+    ['advance'],
+    ['choose', 'ask'],
+    ['advance'],
+    ['choose', 'earn'],
+    ['choose', 'medicine'],
+    ['choose', 'leave_medicine'],
+    ['advance'],
+    ['advance'],
+    ['choose', 'follow_water'],
+    ['choose', 'take_scroll'],
+    ['choose', 'try_practice'],
+    ['choose', 'again']
+  ];
+  for (const [kind, arg] of ops) {
+    if (kind === 'advance') g.advance();
+    else g.choose(arg);
+  }
+
+  assert(g.state.nodeId === 'practice_2', '沒有走到 practice_2，實際在 ' + g.state.nodeId);
+  assert(g.state.player.hpMax === 110, '進入 practice_2 的結算不符合預期: hpMax=' + g.state.player.hpMax);
+
+  const before = JSON.parse(JSON.stringify(g.state));
+  g.save();
+
+  const g2 = new Game({ dialogue, events, storage: store });
+  const res = g2.load();
+  assert(res.ok, '讀檔失敗: ' + JSON.stringify(res.errors));
+  assert(g2.state.nodeId === before.nodeId, '節點沒有還原');
+  assert(g2.state.player.hpMax === before.player.hpMax, `氣血上限被重複結算: ${before.player.hpMax} → ${g2.state.player.hpMax}`);
+  assert(g2.state.player.hp === before.player.hp, `氣血被重複結算: ${before.player.hp} → ${g2.state.player.hp}`);
+  assert(g2.state.player.body === before.player.body, '體魄被重複結算');
+  assert(g2.state.player.money === before.player.money, '銀錢不一致');
+  assert(g2.state.journal.length === before.journal.length, '見聞條數不一致');
+  assert(g2.view().mode === 'story', '讀檔後沒有回到劇情模式');
+  assert(g2.view().lines.length > 0, '讀檔後沒有台詞可看');
+});
+
+check('主檔損壞時回退到 .bak', () => {
+  const store = memoryStorage();
+  const g = makeGame(store);
+  g.save();
+  g.advance();
+  g.save(); // 第一次存檔被搬進 .bak
+  store.setItem(SAVE_KEY, '{ 壞掉的 json');
+  const g2 = new Game({ dialogue, events, storage: store });
+  const res = g2.load();
+  assert(res.ok, '沒有從備份讀回');
+  assert(res.source === BAK_KEY, '來源不是 .bak：' + res.source);
+});
+
+console.log('\n[6] 日常推進');
+check('連跑 120 日不炸、數值不越界、見聞持續累積', () => {
+  const store = memoryStorage();
+  const g = makeGame(store, 777);
+  let guard = 0;
+  while (g.state.mode === 'story' && guard < 300) {
+    const view = g.view();
+    if (view.choices.length > 0) g.choose(view.choices[0].id);
+    else g.advance();
+    guard += 1;
+  }
+  assert(g.state.mode === 'free', '沒能進入日常');
+
+  const startDay = g.state.day;
+  const acts = events.activities.map((a) => a.id);
+  for (let i = 0; i < 120; i += 1) {
+    // 避免選到條件不足的活動（例如還沒撿到殘卷）
+    const pick = acts[i % acts.length];
+    try {
+      g.doActivity(pick);
+    } catch (err) {
+      g.doActivity('rest');
+    }
+    // 若事件把我們帶進對話，先走完
+    let g2 = 0;
+    while (g.state.mode === 'story' && g2 < 60) {
+      const view = g.view();
+      if (view.choices.length > 0) g.choose(view.choices[0].id);
+      else g.advance();
+      g2 += 1;
+    }
+    assert(g.state.mode === 'free', '日常推進卡在對話裡');
+  }
+
+  assert(g.state.day === startDay + 120, `日期沒有正確推進: ${startDay} → ${g.state.day}`);
+  assert(g.state.player.hp >= 0 && g.state.player.hp <= g.state.player.hpMax, `氣血越界: ${g.state.player.hp}/${g.state.player.hpMax}`);
+  assert(Number.isFinite(g.state.player.money), '銀錢不是有限數');
+  assert(g.state.journal.length > 0, '見聞是空的');
+  assert(g.state.flags !== null, 'flags 遺失');
+});
+
+check('存檔 → 再讀回 → 再跑 10 日，狀態仍可推進', () => {
+  const store = memoryStorage();
+  const g = makeGame(store, 4242);
+  drain(g);
+  for (let i = 0; i < 5; i += 1) {
+    g.doActivity('labor');
+    if (g.state.mode === 'story') drain(g);
+  }
+  g.save();
+
+  const g2 = new Game({ dialogue, events, storage: store });
+  assert(g2.load().ok, '讀檔失敗');
+  if (g2.state.mode === 'story') drain(g2);
+  for (let i = 0; i < 10; i += 1) {
+    g2.doActivity('rest');
+    if (g2.state.mode === 'story') drain(g2);
+  }
+  assert(g2.state.day === g.state.day + 10, '讀檔後日期推進異常');
+});
+
+const total = passed + failures.length;
+console.log(`\n${'─'.repeat(46)}`);
+console.log(`冒煙測試：${passed}/${total} 通過`);
+if (failures.length) {
+  console.error(`失敗 ${failures.length} 項：`);
+  for (const f of failures) console.error(`  × ${f.name}\n    ${f.err.stack}`);
+  process.exit(1);
+}
+console.log('全部通過。');

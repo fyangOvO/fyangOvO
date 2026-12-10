@@ -1,0 +1,13 @@
+{
+  "name": "piaomiao-fanrenlu",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "文字修仙 · 凡人视角 —— 《飘邈之旅》远景大纲、原著占比约 1% 的被动旁观式文字修仙对话游戏",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "validate": "node tools/validate-dialogue.mjs",
+    "smoke": "node tools/smoke-test.mjs",
+    "test": "node tools/validate-dialogue.mjs && node tools/smoke-test.mjs"
+  }
+}
