@@ -407,6 +407,71 @@ check('沒見過傷的人，藥攤不會主動認人', () => {
   assert(!g.state.flags.yaotan_known, '條件未成立卻觸發了藥攤認人');
 });
 
+console.log('\n[9] 老葛擋刀');
+check('點名之後才會替他挨刀：只來一次、左臂廢了、往後每趟少四文', () => {
+  const g = makeGame(memoryStorage(), 24680);
+  drain(g);
+  g.state.flags.joined_escort = true;
+  g.state.flags.north_unlocked = true;
+  g.state.flags.gelao_named = true;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+
+  let guard = 0;
+  while (!g.state.flags.gelao_wounded && guard < 200) {
+    g.doActivity('escort');
+    if (g.state.mode === 'story') drain(g);
+    g.state.player.hp = g.state.player.hpMax;
+    guard += 1;
+  }
+  assert(g.state.flags.gelao_wounded === true, '跑了 ' + guard + ' 趟北路也沒觸發擋刀');
+  assert(g.state.flags.gelao_blocked === true, '擋刀沒有留下 gelao_blocked');
+
+  // 少給四文（要在 drain 之前讀 log）
+  g.doActivity('escort');
+  const log = (g.state.lastLog || []).join(' ');
+  if (g.state.mode === 'story') drain(g);
+  assert(log.includes('十四文'), '受傷之後沒有少給四文，log=' + log);
+
+  // 冊子換人
+  let guard2 = 0;
+  while (!g.state.flags.gelao_gone && guard2 < 150) {
+    g.doActivity('escort');
+    if (g.state.mode === 'story') drain(g);
+    g.state.player.hp = g.state.player.hpMax;
+    guard2 += 1;
+  }
+  assert(g.state.flags.gelao_gone === true, '「冊子換了人」沒有出現');
+
+  // 一次性：再跑 40 趟，節點那段只該寫一次（事件那條見聞另有措辭，不計入）
+  for (let i = 0; i < 40; i += 1) {
+    g.doActivity('escort');
+    if (g.state.mode === 'story') drain(g);
+    g.state.player.hp = g.state.player.hpMax;
+  }
+  const repeats = g.state.journal.filter((j) => j.text.includes('老葛撞開我')).length;
+  assert(repeats === 1, '擋刀被重複觸發了 ' + repeats + ' 次');
+});
+
+check('擋刀 / 換人兩則事件的條件互鎖正確', () => {
+  const blockEvt = events.events.find((e) => e.id === 'gelao_block');
+  const goneEvt = events.events.find((e) => e.id === 'gelao_gone');
+  assert(blockEvt && goneEvt, '找不到事件定義');
+
+  const g = makeGame(memoryStorage(), 777);
+  drain(g);
+  assert(testExpr(blockEvt.expr, g.state, g.rng) === false, '沒被點名時擋刀條件為真');
+  assert(testExpr(goneEvt.expr, g.state, g.rng) === false, '沒受傷時換人條件為真');
+
+  g.state.flags.gelao_named = true;
+  assert(testExpr(blockEvt.expr, g.state, g.rng) === true, '點名之後擋刀條件仍為假');
+
+  g.state.flags.gelao_blocked = true;
+  g.state.flags.gelao_wounded = true;
+  assert(testExpr(blockEvt.expr, g.state, g.rng) === false, '擋過一次之後條件沒有關閉');
+  assert(testExpr(goneEvt.expr, g.state, g.rng) === true, '受傷之後換人條件沒有打開');
+});
+
 const total = passed + failures.length;
 console.log(`\n${'─'.repeat(46)}`);
 console.log(`冒煙測試：${passed}/${total} 通過`);

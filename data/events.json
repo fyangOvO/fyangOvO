@@ -94,12 +94,22 @@
         { "op": "add", "path": "flags.gelao_trips", "value": 1 },
         {
           "op": "if",
-          "expr": "flags.gelao_named == true",
+          "expr": "flags.gelao_wounded == true",
           "then": [
-            { "op": "add", "path": "player.money", "value": 2 },
-            { "op": "log", "text": "北路一趟。老葛多給了兩文。" }
+            { "op": "add", "path": "player.money", "value": -4 },
+            { "op": "log", "text": "北路一趟。趟子換了人，十四文。" }
           ],
-          "else": [{ "op": "log", "text": "北路一趟，十八文。" }]
+          "else": [
+            {
+              "op": "if",
+              "expr": "flags.gelao_named == true",
+              "then": [
+                { "op": "add", "path": "player.money", "value": 2 },
+                { "op": "log", "text": "北路一趟。老葛多給了兩文。" }
+              ],
+              "else": [{ "op": "log", "text": "北路一趟，十八文。" }]
+            }
+          ]
         }
       ],
       "journal": "跟鏢局走了一趟北路，十八文。",
@@ -396,6 +406,26 @@
       "expr": "flags.npc_noticed == true && flags.yaotan_known != true",
       "node": "evt_yaotan_again",
       "journal": "藥攤的外鄉人記得我手上的那道疤。"
+    },
+    {
+      "id": "gelao_block",
+      "title": "山口五個人",
+      "weight": 8,
+      "pool": ["escort"],
+      "once": true,
+      "expr": "flags.gelao_named == true && flags.gelao_blocked != true",
+      "node": "evt_gelao_block",
+      "journal": "北路山口，刀本來砍向我。"
+    },
+    {
+      "id": "gelao_gone",
+      "title": "冊子換了人",
+      "weight": 10,
+      "pool": ["escort"],
+      "once": true,
+      "expr": "flags.gelao_wounded == true && flags.gelao_gone != true",
+      "node": "evt_gelao_gone",
+      "journal": "點名的人換了。老葛不再走北路。"
     }
   ]
 }

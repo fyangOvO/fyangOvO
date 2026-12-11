@@ -943,8 +943,131 @@
           ]
         }
       ]
+    },
+
+    "evt_gelao_block": {
+      "scene": "北路 · 山口",
+      "speaker": "旁白",
+      "lines": [
+        "山口這次不是三個人，是五個。",
+        "車停在坡下。老葛下馬，往前走兩步，聲音很慢：「貨留下，人走。」",
+        "對面不答話。有一個人繞到車側——那裡是我站的地方。"
+      ],
+      "onEnter": [{ "op": "log", "text": "五個人。" }],
+      "next": "evt_gelao_block_2"
+    },
+    "evt_gelao_block_2": {
+      "scene": "北路 · 山口",
+      "speaker": "旁白",
+      "lines": [
+        "刀來的時候，我看見了，腳卻沒動。",
+        "老葛從側面撞過來。我摔在車輪邊，聽見刀砍進骨頭的聲音——很悶，像劈在濕柴上。",
+        "他沒喊。回頭看了我一眼，很短，跟點名那天一樣。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.gelao_blocked", "value": true },
+        { "op": "set", "path": "flags.gelao_wounded", "value": true },
+        { "op": "journal", "text": "北路山口遭了五個匪。刀本來砍向我，老葛撞開我，自己接了那一刀。" }
+      ],
+      "choices": [
+        {
+          "id": "block_fight",
+          "text": "爬起來，抄起車上的木棍",
+          "effects": [
+            {
+              "op": "if",
+              "expr": "player.body >= 3",
+              "then": [
+                { "op": "add", "path": "player.body", "value": 2 },
+                { "op": "add", "path": "player.hp", "value": -18 },
+                { "op": "add", "path": "player.fame", "value": 3 },
+                { "op": "journal", "text": "抄木棍撲上去，砸倒了離他最近那個。匪退了，我斷了兩根肋骨。" }
+              ],
+              "else": [
+                { "op": "add", "path": "player.hp", "value": -30 },
+                { "op": "add", "path": "player.fame", "value": 1 },
+                { "op": "journal", "text": "抄木棍撲上去，被一腳踹翻。匪退了，我什麼也沒攔住。" }
+              ]
+            }
+          ],
+          "next": "evt_gelao_block_3"
+        },
+        {
+          "id": "block_drag",
+          "text": "拖住他另一隻胳膊，往車後挪",
+          "effects": [
+            { "op": "add", "path": "player.hp", "value": -10 },
+            { "op": "add", "path": "player.fame", "value": 2 },
+            { "op": "journal", "text": "把老葛往車後拖。他血是熱的，一直流到我袖子裡。" }
+          ],
+          "next": "evt_gelao_block_3"
+        },
+        {
+          "id": "block_freeze",
+          "text": "站著，沒動",
+          "effects": [
+            { "op": "add", "path": "player.insight", "value": 2 },
+            { "op": "journal", "text": "我站著沒動。後來很多個夜裡，我都會想起自己當時站著沒動。" }
+          ],
+          "next": "evt_gelao_block_3"
+        }
+      ]
+    },
+    "evt_gelao_block_3": {
+      "scene": "北路 · 回程",
+      "speaker": "旁白",
+      "lines": [
+        "後來的事我記不全。",
+        "匪走了，貨沒丟。老葛的左臂用布條吊著，血把布條浸透兩層。",
+        "回程兩天，他一句話沒說。到鏢局門口，他把冊子交給別人，自己進去了。"
+      ],
+      "onEnter": [
+        { "op": "journal", "text": "老葛左臂廢了。回到鏢局，他把點名的冊子交了出去，一句話沒說。" }
+      ],
+      "next": "evt_gelao_block_4"
+    },
+    "evt_gelao_block_4": {
+      "scene": "縣城 · 鏢局門前",
+      "speaker": "旁白",
+      "lines": [
+        "他進門之前停了停。",
+        "沒回頭，只抬了抬那隻還好的手。",
+        "我站在原地，看著那扇門關上。"
+      ],
+      "next": null
+    },
+
+    "evt_gelao_gone": {
+      "scene": "縣城 · 鏢局門前",
+      "speaker": "旁白",
+      "lines": [
+        "點名的換了個人，年輕，聲音很亮。",
+        "冊子還是那本。念到我的時候，他抬頭問：「你就是林九？」",
+        "「葛師傅說，你車尾看得住。」他頓了一下，「他還說，讓你走第三個。」"
+      ],
+      "choices": [
+        {
+          "id": "gone_ask",
+          "text": "問：葛師傅怎麼樣了",
+          "effects": [
+            { "op": "set", "path": "flags.gelao_gone", "value": true },
+            { "op": "add", "path": "player.fame", "value": 1 },
+            { "op": "journal", "text": "問老葛怎麼樣。年輕人說他左手廢了，往後不走北路了，在後院看車。" }
+          ]
+        },
+        {
+          "id": "gone_silent",
+          "text": "應一聲，走到第三個位置",
+          "effects": [
+            { "op": "set", "path": "flags.gelao_gone", "value": true },
+            { "op": "add", "path": "player.insight", "value": 1 },
+            { "op": "journal", "text": "沒問老葛的事。走到第三個位置站好，繩子繫了兩遍。" }
+          ]
+        }
+      ]
     }
   }
 }
+
 
 
