@@ -676,6 +676,90 @@ check('北路走過一趟之後，才有青石鎮過夜；過一夜算兩日', (
   assert(repeats === 1, '青石鎮過夜被重複寫入 ' + repeats + ' 次');
 });
 
+console.log('\n[14] 鹽井');
+check('鹽井只在冬天解鎖；記名之後才能幫工', () => {
+  const g = makeGame(memoryStorage(), 24680);
+  drain(g);
+  const first = () => g.activityList().find((a) => a.id === 'salt_first');
+  const work = () => g.activityList().find((a) => a.id === 'salt');
+
+  g.state.season = '秋';
+  assert(first().enabled === false, '秋天就能去鹽井');
+  g.state.season = '冬';
+  assert(first().enabled === true, '冬天去不了鹽井');
+  assert(work().enabled === false, '還沒記名就能在鹽井幫工');
+
+  g.doActivity('salt_first');
+  drain(g);
+  assert(g.state.flags.salt_unlocked === true, '走完鹽井沒有記名');
+  assert(work().enabled === true, '記名之後仍不能幫工');
+  assert(first().enabled === false, '記名之後「去鹽井看看」還在');
+});
+
+check('鹽井幫工：一日七文、扣八點氣血', () => {
+  const g = makeGame(memoryStorage(), 13579);
+  drain(g);
+  g.state.flags.salt_unlocked = true;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+  let delta = null;
+  let hpLost = null;
+  for (let i = 0; i < 30 && delta === null; i += 1) {
+    const m = g.state.player.money;
+    const hp = g.state.player.hp;
+    g.doActivity('salt');
+    if (g.state.mode === 'story') {
+      drain(g);
+    } else {
+      delta = g.state.player.money - m;
+      hpLost = hp - g.state.player.hp;
+    }
+    g.state.player.hp = g.state.player.hpMax;
+  }
+  assert(delta === 7, '鹽井一日應得 7 文，實際 ' + delta);
+  assert(hpLost === 8, '鹽井一日應扣 8 點氣血，實際 ' + hpLost);
+});
+
+check('走到鹽井又走回來，不會記名', () => {
+  const g = makeGame(memoryStorage(), 97531);
+  drain(g);
+  g.state.season = '冬';
+  g.doActivity('salt_first');
+  const firstView = g.view();
+  const queue = firstView.choices.find((c) => c.id === 'salt_queue');
+  assert(queue, '鹽井井口沒有排隊的選項');
+  g.choose('salt_queue');
+  const view = g.view();
+  const leave = view.choices.find((c) => c.id === 'salt_leave');
+  assert(leave, '鹽井沒有「轉身走回村」');
+  g.choose('salt_leave');
+  drain(g);
+  assert(g.state.flags.salt_unlocked !== true, '走回來了卻記了名');
+});
+
+check('鹽井的三則事件：號子可重複、斷繩與井邊的人各只一次', () => {
+  const ids = events.events.filter((e) => (e.pool || []).includes('salt')).map((e) => e.id);
+  assert(ids.includes('salt_song') && ids.includes('salt_rope') && ids.includes('salt_watcher'), '鹽井事件池不完整');
+  const rope = events.events.find((e) => e.id === 'salt_rope');
+  const watcher = events.events.find((e) => e.id === 'salt_watcher');
+  assert(rope.once === true && watcher.once === true, '一次性事件沒有標 once');
+
+  const g = makeGame(memoryStorage(), 86420);
+  drain(g);
+  g.state.flags.salt_unlocked = true;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+  let guard = 0;
+  while (!(g.state.flags.salt_saw_accident && g.state.journal.some((j) => j.text.includes('霜上沒有腳印'))) && guard < 200) {
+    g.doActivity('salt');
+    if (g.state.mode === 'story') drain(g);
+    g.state.player.hp = g.state.player.hpMax;
+    guard += 1;
+  }
+  assert(g.state.flags.salt_saw_accident === true, '斷繩事件一直沒出現');
+  assert(g.state.journal.some((j) => j.text.includes('霜上沒有腳印')), '井邊的人一直沒出現');
+});
+
 const total = passed + failures.length;console.log(`\n${'─'.repeat(46)}`);
 console.log(`冒煙測試：${passed}/${total} 通過`);
 if (failures.length) {

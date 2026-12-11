@@ -1322,9 +1322,186 @@
         { "op": "journal", "text": "在青石鎮過了一夜。回村的路上多走了半日。" }
       ],
       "next": null
+    },
+
+    "salt_1": {
+      "scene": "鹽井 · 井口",
+      "speaker": "旁白",
+      "lines": [
+        "往東四十里，走到時日頭正高。井架是木頭的，比村裡的樹都高。",
+        "井口一圈白，白得發亮。繩子從架上垂下去，磨出的溝能放進一根手指。",
+        "監工坐在矮桌後，桌上擺著木牌。「做工的排這邊。」"
+      ],
+      "onEnter": [{ "op": "log", "text": "鹽井。風裡有股鹹味。" }],
+      "choices": [
+        {
+          "id": "salt_queue",
+          "text": "排到隊尾",
+          "next": "salt_2"
+        },
+        {
+          "id": "salt_watch",
+          "text": "先站著看一會兒",
+          "effects": [{ "op": "add", "path": "player.insight", "value": 1 }],
+          "next": "salt_2"
+        }
+      ]
+    },
+    "salt_2": {
+      "scene": "鹽井 · 井口",
+      "speaker": "旁白",
+      "lines": [
+        "井上的人冬天也赤著膊。汗一出，背上就起白霜。",
+        "桶上來時是黑的，倒在席上攤開，太陽一曬，才慢慢變白。",
+        "有個年紀跟我差不多的，手指斷了一根，用布纏著，還在絞繩。"
+      ],
+      "choices": [
+        {
+          "id": "salt_ask_hand",
+          "text": "問那個斷指的人",
+          "next": "salt_3"
+        },
+        {
+          "id": "salt_start",
+          "text": "直接上工",
+          "next": "salt_end"
+        },
+        {
+          "id": "salt_leave",
+          "text": "轉身走回村",
+          "next": "salt_leave"
+        }
+      ]
+    },
+    "salt_3": {
+      "scene": "鹽井 · 井口",
+      "speaker": "鹽工",
+      "lines": [
+        "「繩子夾的。」他說得很隨便，「夾慣了。」",
+        "「你新來的？」他看了看我的手，「手太嫩，三天就磨破。」",
+        "他把布解開給我看。斷口是平的。"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.insight", "value": 2 },
+        { "op": "journal", "text": "鹽井上一個斷了指頭的鹽工，說繩子夾慣了就不疼。" }
+      ],
+      "next": "salt_end"
+    },
+    "salt_end": {
+      "scene": "鹽井 · 井口",
+      "speaker": "旁白",
+      "lines": [
+        "監工記下我的名字，用炭在木牌上畫了一道。",
+        "「五日一結。」他說，「做不滿五日，一文沒有。」",
+        "我把手在褲子上擦了擦，跟著人往井邊走。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.salt_unlocked", "value": true },
+        { "op": "journal", "text": "鹽井記了我的名字。五日一結，做不滿五日一文沒有。" }
+      ],
+      "next": null
+    },
+    "salt_leave": {
+      "scene": "回村的路",
+      "speaker": "旁白",
+      "lines": [
+        "我沒排隊，順著來路走回村。",
+        "四十里，走到天黑。",
+        "風從背後吹過來，一直有股鹹味，走到村口才散。"
+      ],
+      "onEnter": [{ "op": "journal", "text": "走到了鹽井，又走回來。四十里路白走。" }],
+      "next": null
+    },
+
+    "evt_salt_song": {
+      "scene": "鹽井 · 收工",
+      "speaker": "旁白",
+      "lines": [
+        "收工時有人起了個調子，十幾個人跟著。",
+        "詞聽不清，調子往上走，走到一半就斷了。",
+        "斷了之後沒人接。過了一會兒，又從頭唱。"
+      ],
+      "choices": [
+        {
+          "id": "salt_sing",
+          "text": "跟著哼兩句",
+          "effects": [
+            { "op": "add", "path": "player.hp", "value": 3 },
+            { "op": "journal", "text": "跟著鹽工哼了半支號子。詞記不住，調子記住了。" }
+          ]
+        },
+        {
+          "id": "salt_listen",
+          "text": "站著聽",
+          "effects": [
+            { "op": "add", "path": "player.insight", "value": 1 },
+            { "op": "journal", "text": "鹽井的號子唱到一半總要斷，斷了再接上，像有人在數數。" }
+          ]
+        }
+      ]
+    },
+    "evt_salt_rope": {
+      "scene": "鹽井 · 井口",
+      "speaker": "旁白",
+      "lines": [
+        "井上忽然靜了。繩子斷了，桶砸下去，聲音很久才上來。",
+        "人吊上來的時候腿是歪的。監工看了一眼，說：「送回去。」",
+        "沒有人說話。絞繩的人換了一個，接著絞。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.salt_saw_accident", "value": true },
+        { "op": "journal", "text": "鹽井的繩子斷了，有人被吊上來，腿是歪的。監工說送回去，然後換人接著絞。" }
+      ],
+      "choices": [
+        {
+          "id": "salt_help",
+          "text": "過去幫忙抬",
+          "effects": [
+            { "op": "add", "path": "player.fame", "value": 1 },
+            { "op": "add", "path": "player.hp", "value": -2 },
+            { "op": "journal", "text": "幫著把人抬上車。他很輕，比看著輕。" }
+          ]
+        },
+        {
+          "id": "salt_stand",
+          "text": "站在原地",
+          "effects": [{ "op": "add", "path": "player.insight", "value": 2 }]
+        }
+      ]
+    },
+    "evt_salt_watcher": {
+      "scene": "鹽井 · 井邊",
+      "speaker": "旁白",
+      "lines": [
+        "井邊站著一個人，穿得不像做工的，也不像監工。",
+        "他低頭看井口，看了很久。井裡的水是黑的，什麼也看不見。",
+        "「這口井多深？」他問。監工說不知道。他點點頭，走了。"
+      ],
+      "onEnter": [
+        { "op": "journal", "text": "鹽井邊有個人問井有多深。監工說不知道。他走過的地方，霜上沒有腳印。" }
+      ],
+      "choices": [
+        {
+          "id": "salt_follow",
+          "text": "追上去看他往哪走",
+          "effects": [
+            { "op": "add", "path": "player.insight", "value": 2 },
+            { "op": "journal", "text": "追出井場，路上只有我自己的腳印。遠處什麼也沒有。" }
+          ]
+        },
+        {
+          "id": "salt_work_on",
+          "text": "低下頭，接著絞繩",
+          "effects": [
+            { "op": "add", "path": "player.hp", "value": -1 },
+            { "op": "journal", "text": "沒追。低下頭接著絞繩，手心裡全是汗。" }
+          ]
+        }
+      ]
     }
   }
 }
+
 
 
 

@@ -165,6 +165,28 @@
       ],
       "journal": "在鏢局後院坐了一下午。",
       "eventChance": 0.15
+    },
+    {
+      "id": "salt_first",
+      "label": "去鹽井看看",
+      "hint": "往東四十里，冬天的活路",
+      "expr": "season == '冬' && flags.salt_unlocked != true",
+      "node": "salt_1",
+      "effects": [{ "op": "log", "text": "走了四十里，到鹽井。" }],
+      "journal": "往東走了四十里，去看鹽井。"
+    },
+    {
+      "id": "salt",
+      "label": "鹽井幫工",
+      "hint": "一日七文，井上冷得咬人",
+      "expr": "flags.salt_unlocked == true",
+      "effects": [
+        { "op": "add", "path": "player.money", "value": 7 },
+        { "op": "add", "path": "player.hp", "value": -8 },
+        { "op": "log", "text": "絞了一日繩，手心裡磨出兩個泡，七文。" }
+      ],
+      "journal": "在鹽井絞了一日繩，七文。",
+      "eventChance": 0.6
     }
   ],
   "events": [
@@ -507,6 +529,30 @@
       "expr": "flags.gelao_trips >= 1",
       "node": "evt_town_night",
       "journal": "青石鎮。今夜不走。"
+    },
+    {
+      "id": "salt_song",
+      "title": "號子",
+      "weight": 5,
+      "pool": ["salt"],
+      "node": "evt_salt_song",
+      "journal": "鹽井上的號子唱到一半總要斷。"
+    },
+    {
+      "id": "salt_rope",
+      "title": "繩子斷了",
+      "weight": 6,
+      "pool": ["salt"],
+      "once": true,
+      "node": "evt_salt_rope"
+    },
+    {
+      "id": "salt_watcher",
+      "title": "井邊的人",
+      "weight": 4,
+      "pool": ["salt"],
+      "once": true,
+      "node": "evt_salt_watcher"
     }
   ]
 }
