@@ -128,6 +128,10 @@ export function applyEffects(state, effects, rng) {
         logs.push(...applyEffects(state, effect.then, rng));
         break;
       }
+      case 'copy': {
+        setPath(state, effect.to, getPath(state, effect.from));
+        break;
+      }
       case 'dayskip': {
         const days = Math.max(0, Math.floor(Number(effect.value) || 1));
         for (let i = 0; i < days; i += 1) advanceDay(state);

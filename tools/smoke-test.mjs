@@ -760,6 +760,89 @@ check('鹽井的三則事件：號子可重複、斷繩與井邊的人各只一�
   assert(g.state.journal.some((j) => j.text.includes('霜上沒有腳印')), '井邊的人一直沒出現');
 });
 
+console.log('\n[15] 鹽井木牌');
+check('連續五日算一結：多給三文，炭痕歸零重記', () => {
+  const g = makeGame(memoryStorage(), 11223);
+  drain(g);
+  g.state.flags.salt_unlocked = true;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+  const before = g.state.player.money;
+
+  for (let i = 0; i < 5; i += 1) {
+    g.doActivity('salt');
+    if (g.state.mode === 'story') drain(g);
+    g.state.player.hp = g.state.player.hpMax;
+  }
+  assert(g.state.flags.salt_settled === 1, '五日滿沒有結算，settled=' + g.state.flags.salt_settled);
+  assert(g.state.flags.salt_cycle === 0, '結算之後炭痕沒有歸零，cycle=' + g.state.flags.salt_cycle);
+  assert(g.state.player.money - before === 38, '五日應得 5×7+3=38 文，實際 ' + (g.state.player.money - before));
+});
+
+check('中間隔了兩日以上，炭痕會被劃掉重記', () => {
+  const g = makeGame(memoryStorage(), 33445);
+  drain(g);
+  g.state.flags.salt_unlocked = true;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+
+  g.doActivity('salt'); // cycle 1
+  if (g.state.mode === 'story') drain(g);
+  g.doActivity('labor');
+  if (g.state.mode === 'story') drain(g);
+  g.doActivity('labor');
+  if (g.state.mode === 'story') drain(g);
+  g.doActivity('salt');
+  const log = (g.state.lastLog || []).join(' ');
+  if (g.state.mode === 'story') drain(g);
+
+  assert(g.state.flags.salt_settled !== 1, '斷了卻照樣結算');
+  assert(g.state.flags.salt_cycle === 1, '中斷之後炭痕應該重記為 1，實際 ' + g.state.flags.salt_cycle);
+});
+
+check('做滿五日之後，班頭才會叫名字', () => {
+  const evt = events.events.find((e) => e.id === 'salt_named');
+  assert(evt, '找不到 salt_named 事件');
+  const g = makeGame(memoryStorage(), 55667);
+  drain(g);
+  assert(testExpr(evt.expr, g.state, g.rng) === false, '沒結算就有點名事件');
+  g.state.flags.salt_unlocked = true;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+
+  let guard = 0;
+  while (!g.state.flags.salt_named && guard < 40) {
+    g.doActivity('salt');
+    if (g.state.mode === 'story') drain(g);
+    g.state.player.hp = g.state.player.hpMax;
+    guard += 1;
+  }
+  assert(g.state.flags.salt_named === true, '做了 ' + guard + ' 日也沒被叫名字');
+  assert(g.state.player.fame >= 1, '點名沒有加聲望');
+});
+
+check('斷指的鹽工第二次見面，會給一條布（氣血上限 +3）', () => {
+  const g = makeGame(memoryStorage(), 77889);
+  drain(g);
+  g.state.flags.salt_unlocked = true;
+  g.state.flags.salt_hand_met = true;
+  g.state.flags.salt_cycle = 4;
+  g.state.flags.salt_settled = 1;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+  const hpMaxBefore = g.state.player.hpMax;
+
+  let guard = 0;
+  while (!g.state.flags.salt_hand_helped && guard < 60) {
+    g.doActivity('salt');
+    if (g.state.mode === 'story') drain(g);
+    g.state.player.hp = g.state.player.hpMax;
+    guard += 1;
+  }
+  assert(g.state.flags.salt_hand_helped === true, '做了 ' + guard + ' 日也沒收到布');
+  assert(g.state.player.hpMax === hpMaxBefore + 3, '沒有加上 3 點氣血上限');
+});
+
 const total = passed + failures.length;console.log(`\n${'─'.repeat(46)}`);
 console.log(`冒煙測試：${passed}/${total} 通過`);
 if (failures.length) {

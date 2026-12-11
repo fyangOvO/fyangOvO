@@ -1383,6 +1383,7 @@
       ],
       "onEnter": [
         { "op": "add", "path": "player.insight", "value": 2 },
+        { "op": "set", "path": "flags.salt_hand_met", "value": true },
         { "op": "journal", "text": "鹽井上一個斷了指頭的鹽工，說繩子夾慣了就不疼。" }
       ],
       "next": "salt_end"
@@ -1498,9 +1499,43 @@
           ]
         }
       ]
+    },
+
+    "evt_salt_named": {
+      "scene": "鹽井 · 收工",
+      "speaker": "班頭",
+      "lines": [
+        "收工時班頭把我叫住。他手裡拿著木牌，上面五道炭痕。",
+        "「林九。」他把木牌翻過來，「五道了。」",
+        "「手不抖了。」他說，「上個月還抖。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.salt_named", "value": true },
+        { "op": "add", "path": "player.fame", "value": 1 },
+        { "op": "add", "path": "player.insight", "value": 1 },
+        { "op": "journal", "text": "鹽井的班頭第一次叫我的名字。他只看木牌上的五道炭痕。" }
+      ],
+      "next": null
+    },
+    "evt_salt_hand": {
+      "scene": "鹽井 · 井邊",
+      "speaker": "鹽工",
+      "lines": [
+        "斷指的那個蹲在井邊啃餅。他看見我的手，笑了一下。",
+        "「破了。」他說，「我第三天就破了。」",
+        "他從懷裡摸出一條布：「纏上。別用嘴咬，嘴裡有鹽，越咬越爛。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.salt_hand_helped", "value": true },
+        { "op": "add", "path": "player.hpMax", "value": 3 },
+        { "op": "add", "path": "player.hp", "value": 3 },
+        { "op": "journal", "text": "斷指的鹽工給了我一條布，讓我把手纏上。他說嘴裡有鹽，越咬越爛。" }
+      ],
+      "next": null
     }
   }
 }
+
 
 
 

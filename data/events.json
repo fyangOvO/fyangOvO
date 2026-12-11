@@ -178,9 +178,30 @@
     {
       "id": "salt",
       "label": "鹽井幫工",
-      "hint": "一日七文，井上冷得咬人",
+      "hint": "一日七文，井上冷得咬人；五日一結",
       "expr": "flags.salt_unlocked == true",
       "effects": [
+        {
+          "op": "if",
+          "expr": "flags.salt_last_day && flags.salt_last_day + 2 < day",
+          "then": [
+            { "op": "set", "path": "flags.salt_cycle", "value": 0 },
+            { "op": "log", "text": "班頭看了一眼木牌，把上面的炭痕劃掉。「斷了。重記。」" }
+          ],
+          "else": []
+        },
+        { "op": "add", "path": "flags.salt_cycle", "value": 1 },
+        { "op": "copy", "from": "day", "to": "flags.salt_last_day" },
+        {
+          "op": "if",
+          "expr": "flags.salt_cycle >= 5",
+          "then": [
+            { "op": "set", "path": "flags.salt_cycle", "value": 0 },
+            { "op": "add", "path": "flags.salt_settled", "value": 1 },
+            { "op": "add", "path": "player.money", "value": 3 },
+            { "op": "log", "text": "五日滿。班頭數了數炭痕，多給三文。" }
+          ]
+        },
         { "op": "add", "path": "player.money", "value": 7 },
         { "op": "add", "path": "player.hp", "value": -8 },
         { "op": "log", "text": "絞了一日繩，手心裡磨出兩個泡，七文。" }
@@ -553,6 +574,24 @@
       "pool": ["salt"],
       "once": true,
       "node": "evt_salt_watcher"
+    },
+    {
+      "id": "salt_named",
+      "title": "五道炭痕",
+      "weight": 12,
+      "pool": ["salt"],
+      "once": true,
+      "expr": "flags.salt_settled >= 1 && flags.salt_named != true",
+      "node": "evt_salt_named"
+    },
+    {
+      "id": "salt_hand",
+      "title": "一條布",
+      "weight": 8,
+      "pool": ["salt"],
+      "once": true,
+      "expr": "flags.salt_hand_met == true && flags.salt_settled >= 2 && flags.salt_hand_helped != true",
+      "node": "evt_salt_hand"
     }
   ]
 }
