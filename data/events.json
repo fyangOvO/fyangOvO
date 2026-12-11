@@ -602,7 +602,7 @@
       "weight": 12,
       "pool": ["salt"],
       "once": true,
-      "expr": "flags.salt_settled >= 1 && flags.salt_named != true",
+      "expr": "flags.salt_settled >= 1 && flags.salt_named != true && flags.name_signed != true",
       "node": "evt_salt_named"
     },
     {
@@ -622,6 +622,25 @@
       "once": true,
       "expr": "flags.seal_asked == true && flags.yaotan_known == true && flags.seal_stranger_read != true",
       "node": "evt_seal_stranger"
+    },
+    {
+      "id": "name_offer",
+      "title": "三個字，三十文",
+      "weight": 9,
+      "pool": ["labor", "gather", "rest", "market", "train", "salt"],
+      "once": true,
+      "expr": "flags.seal_seen == true && flags.name_signed != true",
+      "node": "evt_name_offer",
+      "journal": "村口有人擺了一張紙，等名字。"
+    },
+    {
+      "id": "name_summon",
+      "title": "紙上的日子",
+      "weight": 6,
+      "pool": ["labor", "gather", "rest", "market", "train"],
+      "expr": "flags.name_signed == true && season == '冬' && (!flags.name_summon_day || flags.name_summon_day + 20 < day)",
+      "node": "evt_name_summon",
+      "journal": "村正拿著紙來點名。"
     }
   ]
 }

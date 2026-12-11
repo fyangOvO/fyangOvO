@@ -914,6 +914,94 @@ check('藥攤外鄉人看印：要問過刻章的、也被他認過，才會說�
   assert(g.state.journal.some((j) => j.text.includes('蓋在名字上') || j.text.includes('名字給人寫')), '沒有留下那句話');
 });
 
+console.log('\n[17] 名字');
+check('看見印之後，村口才會有人擺紙等名字', () => {
+  const evt = events.events.find((e) => e.id === 'name_offer');
+  assert(evt, '找不到 name_offer 事件');
+  const g = makeGame(memoryStorage(), 31415);
+  drain(g);
+  assert(testExpr(evt.expr, g.state, g.rng) === false, '沒看見印就有人來買名字');
+  g.state.flags.seal_seen = true;
+  assert(testExpr(evt.expr, g.state, g.rng) === true, '看見印了卻沒人來');
+});
+
+check('寫下名字：三十文、聲望 +5，且不可撤回', () => {
+  const g = makeGame(memoryStorage(), 27182);
+  drain(g);
+  g.state.flags.seal_seen = true;
+  g.state.player.money = 8;
+  g.state.player.fame = 0;
+
+  let guard = 0;
+  let moneyBefore = 0;
+  let fameBefore = 0;
+  while (!g.state.flags.name_signed && guard < 80) {
+    g.doActivity('labor');
+    if (g.state.mode === 'story') {
+      const view = g.view();
+      const write = view.choices.find((c) => c.id === 'name_write');
+      if (write) {
+        moneyBefore = g.state.player.money;
+        fameBefore = g.state.player.fame;
+        g.choose('name_write');
+        drain(g);
+        break;
+      }
+      drain(g);
+    }
+    guard += 1;
+  }
+  assert(g.state.flags.name_signed === true, '走了 ' + guard + ' 日也沒遇到擺紙的人');
+  assert(g.state.player.money - moneyBefore === 30, '寫名字應得 30 文，實際 ' + (g.state.player.money - moneyBefore));
+  assert(g.state.player.fame - fameBefore === 5, '寫名字應加 5 聲望，實際 ' + (g.state.player.fame - fameBefore));
+});
+
+check('名字寫走之後，班頭只認紙上的押，不再叫名字', () => {
+  const evt = events.events.find((e) => e.id === 'salt_named');
+  const g = makeGame(memoryStorage(), 16180);
+  drain(g);
+  g.state.flags.salt_settled = 1;
+  assert(testExpr(evt.expr, g.state, g.rng) === true, '結算後本該點名');
+  g.state.flags.name_signed = true;
+  assert(testExpr(evt.expr, g.state, g.rng) === false, '名字賣了還被叫名字');
+});
+
+check('紙上的日子：冬季會來點名，不去掉聲望', () => {
+  const evt = events.events.find((e) => e.id === 'name_summon');
+  assert(evt, '找不到 name_summon 事件');
+  const g = makeGame(memoryStorage(), 14142);
+  drain(g);
+  g.state.season = '秋';
+  g.state.flags.name_signed = true;
+  assert(testExpr(evt.expr, g.state, g.rng) === false, '秋天就來點名');
+  g.state.season = '冬';
+  g.state.day = 100;
+  assert(testExpr(evt.expr, g.state, g.rng) === true, '冬天不來點名');
+
+  g.state.player.fame = 6;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+  let guard = 0;
+  let fameBefore = 0;
+  while (!g.state.flags.name_summon_day && guard < 80) {
+    g.doActivity('labor');
+    if (g.state.mode === 'story') {
+      const view = g.view();
+      const skip = view.choices.find((c) => c.id === 'summon_skip');
+      if (skip) {
+        fameBefore = g.state.player.fame;
+        g.choose('summon_skip');
+        drain(g);
+        break;
+      }
+      drain(g);
+    }
+    guard += 1;
+  }
+  assert(g.state.flags.name_summon_day, '冬天 ' + guard + ' 日也沒來點名');
+  assert(g.state.player.fame - fameBefore === -2, '不去應扣 2 聲望，實際 ' + (g.state.player.fame - fameBefore));
+});
+
 const total = passed + failures.length;console.log(`\n${'─'.repeat(46)}`);
 console.log(`冒煙測試：${passed}/${total} 通過`);
 if (failures.length) {

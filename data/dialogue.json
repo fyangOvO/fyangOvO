@@ -1676,9 +1676,146 @@
         { "op": "journal", "text": "藥攤的外鄉人說，那枚印不蓋在紙上，蓋在名字上。他讓我別隨便把名字給人寫。" }
       ],
       "next": null
+    },
+
+    "evt_name_offer": {
+      "scene": "村口 · 午後",
+      "speaker": "旁白",
+      "lines": [
+        "村口的石頭上坐著一個人，穿長衫，膝上放著一只木匣。",
+        "他面前攤著一張紙，硯台是現成的，墨已經研好了。",
+        "「寫個名字。」他說，「三個字，三十文。」"
+      ],
+      "onEnter": [{ "op": "log", "text": "村口有人擺了一張紙，等名字。" }],
+      "choices": [
+        {
+          "id": "name_ask",
+          "text": "問他寫了做什麼",
+          "next": "evt_name_offer_ask"
+        },
+        {
+          "id": "name_write",
+          "text": "接過筆，寫",
+          "next": "evt_name_offer_write"
+        },
+        {
+          "id": "name_refuse",
+          "text": "搖頭，走開",
+          "effects": [
+            { "op": "add", "path": "player.insight", "value": 1 },
+            { "op": "journal", "text": "村口有人擺了一張紙等名字。我搖頭走開了。他沒有再問。" }
+          ]
+        }
+      ]
+    },
+    "evt_name_offer_ask": {
+      "scene": "村口 · 午後",
+      "speaker": "長衫人",
+      "lines": [
+        "「記個數。」他把紙往前推了推，「井上要人，紙上要名字。」",
+        "「你寫了，往後你就是紙上那個人。」",
+        "他說得很平，像在說今天的天氣。"
+      ],
+      "choices": [
+        {
+          "id": "name_write_after_ask",
+          "text": "接過筆，寫",
+          "next": "evt_name_offer_write"
+        },
+        {
+          "id": "name_refuse_after_ask",
+          "text": "把紙推回去，走開",
+          "effects": [
+            { "op": "add", "path": "player.insight", "value": 2 },
+            { "op": "journal", "text": "把紙推了回去。長衫人把硯台蓋上，沒有抬頭。" }
+          ]
+        }
+      ]
+    },
+    "evt_name_offer_write": {
+      "scene": "村口 · 午後",
+      "speaker": "旁白",
+      "lines": [
+        "筆是新的。我握著，先寫了一個林字。",
+        "筆尖在紙上走，比我想的快。",
+        "他把紙提起來吹了吹，摺好，放進木匣。「行了。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.name_signed", "value": true },
+        { "op": "add", "path": "player.money", "value": 30 },
+        { "op": "add", "path": "player.fame", "value": 5 },
+        { "op": "journal", "text": "村口那個人用三十文買走了我的名字。我把三個字寫在紙上，他摺好收進木匣。" }
+      ],
+      "next": "evt_name_offer_after"
+    },
+    "evt_name_offer_after": {
+      "scene": "村口 · 午後",
+      "speaker": "旁白",
+      "lines": [
+        "他走的時候木匣夾在腋下，走得不快。",
+        "我站在村口，忽然想不起剛才那三個字是怎麼寫的。",
+        "手心裡有一點墨。"
+      ],
+      "choices": [
+        {
+          "id": "name_wipe_ink",
+          "text": "在褲子上把墨擦掉",
+          "effects": [
+            { "op": "add", "path": "player.insight", "value": 3 },
+            { "op": "journal", "text": "在褲子上擦手。墨擦掉了，褲子上留下一道黑。往後班頭不再叫名字，只看紙上的押。" }
+          ]
+        },
+        {
+          "id": "name_look_hand",
+          "text": "看著手心",
+          "effects": [
+            { "op": "add", "path": "player.insight", "value": 2 },
+            { "op": "journal", "text": "看著手心那一點墨，看了很久。往後班頭不再叫名字，只看紙上的押。" }
+          ]
+        }
+      ]
+    },
+
+    "evt_name_summon": {
+      "scene": "村口 · 冬",
+      "speaker": "村正",
+      "lines": [
+        "村正是傍晚來的，手裡一張紙，紙上有我的名字，墨是黑的。",
+        "「井上點名。」他說，「明日去，不去要罰。」",
+        "他把紙收起來，沒有問我有沒有空。"
+      ],
+      "onEnter": [{ "op": "copy", "from": "day", "to": "flags.name_summon_day" }],
+      "choices": [
+        {
+          "id": "summon_go",
+          "text": "明日去",
+          "effects": [
+            { "op": "add", "path": "player.hp", "value": -6 },
+            { "op": "journal", "text": "按紙上的日子去了鹽井，點完名回來。一日沒有工錢。" }
+          ]
+        },
+        {
+          "id": "summon_pay",
+          "text": "交十文免這一趟",
+          "expr": "player.money >= 10",
+          "effects": [
+            { "op": "add", "path": "player.money", "value": -10 },
+            { "op": "journal", "text": "交了十文，免了這一趟點名。村正把錢收進袖子，在紙上畫了一道。" }
+          ]
+        },
+        {
+          "id": "summon_skip",
+          "text": "不去",
+          "effects": [
+            { "op": "add", "path": "player.fame", "value": -2 },
+            { "op": "journal", "text": "沒去。村正沒說什麼，只在紙上畫了一道。" }
+          ]
+        }
+      ]
     }
   }
 }
+
 
 
 
