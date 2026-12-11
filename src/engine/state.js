@@ -30,6 +30,7 @@ export function createInitialState() {
       fame: 0
     },
     day: 1,
+    season: '秋',
     nodeId: 'prologue_1',
     freeMode: false,
     mode: 'story',
@@ -134,9 +135,10 @@ export function applyEffects(state, effects, rng) {
   return logs;
 }
 
-/** 每日收尾：年齡、血量上限保護、時間戳。 */
+/** 每日收尾：季節、年齡、血量上限保護、時間戳。 */
 export function tickDay(state) {
   state.day += 1;
+  state.season = SEASONS[(Math.floor((state.day - 1) / 90) + 2) % 4];
   state.player.age = 16 + Math.floor((state.day - 1) / 360);
   state.player.hp = Math.max(0, Math.min(state.player.hpMax, state.player.hp));
   state.meta.updatedAt = Date.now();

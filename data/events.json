@@ -4,11 +4,20 @@
     {
       "id": "labor",
       "label": "幫工挑水",
-      "hint": "一日三文，換一身臭汗",
+      "hint": "一日三文；冬天活少，只得兩文",
       "effects": [
         { "op": "add", "path": "player.money", "value": 3 },
         { "op": "add", "path": "player.hp", "value": -4 },
-        { "op": "log", "text": "挑水一日，得三文。" }
+        {
+          "op": "if",
+          "expr": "season == '冬'",
+          "then": [
+            { "op": "add", "path": "player.money", "value": -1 },
+            { "op": "add", "path": "player.hp", "value": -1 },
+            { "op": "log", "text": "冬天活少，挑了一日只得兩文。" }
+          ],
+          "else": [{ "op": "log", "text": "挑水一日，得三文。" }]
+        }
       ],
       "journal": "替陳家挑了一日水，三文錢。",
       "eventChance": 0.4
@@ -57,7 +66,16 @@
       "effects": [
         { "op": "add", "path": "player.money", "value": 2 },
         { "op": "add", "path": "player.hp", "value": -4 },
-        { "op": "log", "text": "上山半日，背回一捆柴、一把草藥。" }
+        {
+          "op": "if",
+          "expr": "season == '冬'",
+          "then": [
+            { "op": "add", "path": "player.money", "value": -1 },
+            { "op": "add", "path": "player.hp", "value": -2 },
+            { "op": "log", "text": "山上雪厚，只尋到些枯枝，賣得一文。" }
+          ],
+          "else": [{ "op": "log", "text": "上山半日，背回一捆柴、一把草藥。" }]
+        }
       ],
       "journal": "上後山撿柴，順手採了兩把草藥。",
       "eventChance": 0.6
@@ -110,10 +128,43 @@
               "else": [{ "op": "log", "text": "北路一趟，十八文。" }]
             }
           ]
+        },
+        {
+          "op": "if",
+          "expr": "season == '冬'",
+          "then": [
+            { "op": "add", "path": "player.hp", "value": -4 },
+            { "op": "log", "text": "北路上有雪。風從領口灌進去，走完一半就開始發抖。" }
+          ]
         }
       ],
       "journal": "跟鏢局走了一趟北路，十八文。",
       "eventChance": 0.6
+    },
+    {
+      "id": "visit_gelao",
+      "label": "去鏢局後院",
+      "hint": "打一壺酒，走一盞茶的路",
+      "expr": "flags.gelao_wounded == true && flags.yard_visited != true && player.money >= 6",
+      "node": "yard_1",
+      "effects": [
+        { "op": "add", "path": "player.money", "value": -6 },
+        { "op": "log", "text": "打了一壺酒，六文。" }
+      ],
+      "journal": "去了鏢局後院。"
+    },
+    {
+      "id": "visit_gelao_again",
+      "label": "去後院坐坐",
+      "hint": "不帶酒也行",
+      "expr": "flags.yard_visited == true",
+      "effects": [
+        { "op": "add", "path": "player.money", "value": -2 },
+        { "op": "add", "path": "player.hp", "value": 5 },
+        { "op": "log", "text": "在後院坐到黃昏。他削木頭，我看。" }
+      ],
+      "journal": "在鏢局後院坐了一下午。",
+      "eventChance": 0.15
     }
   ],
   "events": [
@@ -426,6 +477,27 @@
       "expr": "flags.gelao_wounded == true && flags.gelao_gone != true",
       "node": "evt_gelao_gone",
       "journal": "點名的人換了。老葛不再走北路。"
+    },
+    {
+      "id": "scroll_second",
+      "title": "劃掉的字",
+      "weight": 9,
+      "pool": ["meditate", "rest"],
+      "once": true,
+      "expr": "flags.has_scroll == true && player.body >= 6 && flags.scroll_second != true",
+      "node": "evt_scroll_second",
+      "journal": "殘卷上被劃掉的那半句，露出了兩個字。"
+    },
+    {
+      "id": "first_snow",
+      "title": "初雪",
+      "weight": 5,
+      "pool": ["labor", "gather", "train", "rest"],
+      "once": true,
+      "expr": "season == '冬'",
+      "node": "evt_first_snow",
+      "journal": "今年的第一場雪。"
     }
   ]
 }
+

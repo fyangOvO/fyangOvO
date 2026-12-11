@@ -1065,9 +1065,182 @@
           ]
         }
       ]
+    },
+
+    "yard_1": {
+      "scene": "縣城 · 鏢局後院",
+      "speaker": "旁白",
+      "lines": [
+        "後院很小。一輛拆了輪的舊車靠在牆上，老葛坐在車板上，左手吊著，右手在削一根木棍。",
+        "他看見我，沒說話，往旁邊挪了挪。",
+        "我把酒放下。"
+      ],
+      "onEnter": [{ "op": "log", "text": "後院。一壺酒。" }],
+      "choices": [
+        {
+          "id": "yard_ask_hand",
+          "text": "問他的手",
+          "next": "yard_hand"
+        },
+        {
+          "id": "yard_sit",
+          "text": "坐下，什麼也不問",
+          "next": "yard_sit"
+        },
+        {
+          "id": "yard_medicine",
+          "text": "把那包傷藥放下",
+          "expr": "flags.has_medicine == true",
+          "effects": [
+            { "op": "add", "path": "player.fame", "value": 1 },
+            { "op": "journal", "text": "把縣城買的那包傷藥留在後院。老葛看了一眼，沒說收，也沒說不收。" }
+          ],
+          "next": "yard_sit"
+        }
+      ]
+    },
+    "yard_hand": {
+      "scene": "縣城 · 鏢局後院",
+      "speaker": "老葛",
+      "lines": [
+        "「廢了。」他說，「不疼了。」",
+        "他用斷掉的那隻手去扶膝上的木棍，扶不住，木棍掉了。",
+        "「往後走不了北路。」他撿起來，拍掉土，「也好，走了三十年。」"
+      ],
+      "onEnter": [{ "op": "add", "path": "player.insight", "value": 2 }],
+      "next": "yard_sit"
+    },
+    "yard_sit": {
+      "scene": "縣城 · 鏢局後院",
+      "speaker": "旁白",
+      "lines": [
+        "我們坐了一會兒。院牆上有隻貓，曬著，尾巴一甩一甩。",
+        "「我十六歲那年也走北路。」他忽然說，「那時候北路還沒塌。」",
+        "「塌的不是山。」他把酒碗放下，「是上面那些人打架，打到我們頭上。」"
+      ],
+      "choices": [
+        {
+          "id": "yard_more",
+          "text": "「你見過嗎？」",
+          "next": "yard_more"
+        },
+        {
+          "id": "yard_pour",
+          "text": "不問，替他倒酒",
+          "effects": [{ "op": "add", "path": "player.hp", "value": 4 }],
+          "next": "yard_end"
+        }
+      ]
+    },
+    "yard_more": {
+      "scene": "縣城 · 鏢局後院",
+      "speaker": "老葛",
+      "lines": [
+        "「見過一次。」他把酒喝了一半，「山口那時候有個寨子，三十幾戶。一夜之間，房子還在，人不在了。」",
+        "「地上沒有血。就是人不在了。」",
+        "他停了很久。「我這道疤，是自己劃的。」他摸了摸臉，「想看看是不是做夢。」"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.insight", "value": 3 },
+        { "op": "add", "path": "player.hp", "value": 4 },
+        { "op": "journal", "text": "老葛說他十六歲那年，山口有個三十幾戶的寨子，一夜之間人不在了，地上沒有血。" }
+      ],
+      "next": "yard_end"
+    },
+    "yard_end": {
+      "scene": "縣城 · 鏢局後院",
+      "speaker": "旁白",
+      "lines": [
+        "天黑了。我要走，他叫住我，把削好的那根木棍遞過來。",
+        "棍身很直，一頭被手汗磨得發亮。",
+        "「車尾用的。」他說，「別拿它打架。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.yard_visited", "value": true },
+        { "op": "add", "path": "player.fame", "value": 1 },
+        { "op": "journal", "text": "老葛給了我一根削好的木棍，說車尾用的，別拿它打架。" }
+      ],
+      "next": null
+    },
+
+    "evt_scroll_second": {
+      "scene": "你的屋 · 深夜",
+      "speaker": "旁白",
+      "lines": [
+        "夜裡照舊打坐。那半句被劃掉的字，今天看得比往常清楚。",
+        "你把紙皮側過來貼近燈火，筆畫從劃痕底下浮出來——不是一句話，是兩個字。",
+        "「勿視。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.scroll_second", "value": true },
+        { "op": "add", "path": "player.insight", "value": 4 },
+        { "op": "add", "path": "player.hpMax", "value": 5 },
+        { "op": "add", "path": "player.hp", "value": 5 },
+        { "op": "journal", "text": "把殘卷貼近燈，劃痕底下浮出兩個字：「勿視」。那不是在教功法，是在警告。" }
+      ],
+      "next": "evt_scroll_second_2"
+    },
+    "evt_scroll_second_2": {
+      "scene": "你的屋 · 深夜",
+      "speaker": "旁白",
+      "lines": [
+        "你看了很久，忽然明白：這兩個字不是口訣的一部分。",
+        "是有人寫給後面撿到這東西的人看的。寫完，又把它劃掉了。",
+        "劃得那麼用力，幾乎把那裡劃穿。"
+      ],
+      "choices": [
+        {
+          "id": "scroll_keep",
+          "text": "把殘卷收回枕下，繼續練",
+          "effects": [
+            { "op": "add", "path": "player.body", "value": 1 },
+            { "op": "journal", "text": "把殘卷收回枕下，接著練。既然寫的人劃掉了，大約是不想我看；但我已經看了。" }
+          ]
+        },
+        {
+          "id": "scroll_stop",
+          "text": "吹燈，今夜不練了",
+          "effects": [
+            { "op": "add", "path": "player.insight", "value": 2 },
+            { "op": "journal", "text": "吹燈。那一夜沒有再練，躺著聽了很久的河聲。" }
+          ]
+        }
+      ]
+    },
+
+    "evt_first_snow": {
+      "scene": "青溪村 · 清晨",
+      "speaker": "旁白",
+      "lines": [
+        "睡醒時，窗紙白了一層。推門，院子裡的石頭被雪蓋住，圓的。",
+        "河面還沒凍。水流得很慢，像在猶豫。",
+        "娘在灶前燒火，說今年的雪來得早。"
+      ],
+      "onEnter": [{ "op": "set", "path": "flags.first_snow_seen", "value": true }],
+      "choices": [
+        {
+          "id": "snow_sweep",
+          "text": "拿掃帚，把院子掃出一條路",
+          "effects": [
+            { "op": "add", "path": "player.body", "value": 1 },
+            { "op": "add", "path": "player.hp", "value": -2 },
+            { "op": "journal", "text": "掃了半日雪，掃出一條從門到灶房的路。" }
+          ]
+        },
+        {
+          "id": "snow_watch",
+          "text": "站在門口，看一會兒",
+          "effects": [
+            { "op": "add", "path": "player.insight", "value": 2 },
+            { "op": "journal", "text": "站在門口看雪。村子被蓋得只剩下屋頂和炊煙。" }
+          ]
+        }
+      ]
     }
   }
 }
+
+
 
 
 

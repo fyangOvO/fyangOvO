@@ -217,6 +217,10 @@ export class Game {
     if (!res.ok) return res;
     this.state = res.state;
     if (this.state.meta.rolls === undefined) this.state.meta.rolls = 0;
+    // 舊存檔沒有 season 欄位：以天數補算，避免季節表達式全部落空。
+    if (typeof this.state.season !== 'string') {
+      this.state.season = describeDay(this.state).season;
+    }
     this._rebuildRng();
     const nodeId = this.state.nodeId;
     if (nodeId && !this.dialogue.nodes[nodeId]) {

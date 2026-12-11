@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Game } from '../src/engine/game.js';
-import { testExpr } from '../src/engine/state.js';
+import { testExpr, describeDay, tickDay } from '../src/engine/state.js';
 import { SAVE_KEY, BAK_KEY } from '../src/engine/save.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -472,8 +472,146 @@ check('擋刀 / 換人兩則事件的條件互鎖正確', () => {
   assert(testExpr(goneEvt.expr, g.state, g.rng) === true, '受傷之後換人條件沒有打開');
 });
 
-const total = passed + failures.length;
-console.log(`\n${'─'.repeat(46)}`);
+console.log('\n[10] 季節');
+check('四季輪轉：第 1 日秋、第 91 日冬、第 181 日春', () => {
+  const g = makeGame(memoryStorage(), 1111);
+  assert(describeDay({ day: 1 }).season === '秋', '第 1 日不是秋');
+  assert(describeDay({ day: 90 }).season === '秋', '第 90 日不是秋');
+  assert(describeDay({ day: 91 }).season === '冬', '第 91 日不是冬');
+  assert(describeDay({ day: 181 }).season === '春', '第 181 日不是春');
+
+  // tickDay 要把 season 同步寫回 state，否則 season 表達式全落空
+  g.state.day = 90;
+  tickDay(g.state);
+  assert(g.state.season === '冬', 'tickDay 沒有同步 season，實際 ' + g.state.season);
+});
+
+check('冬季幫工只賺兩文，夏季照舊三文', () => {
+  const g = makeGame(memoryStorage(), 2222);
+  drain(g);
+  g.state.player.hp = 999999;
+  g.state.player.hpMax = 999999;
+
+  g.state.day = 100;
+  g.state.season = '冬';
+  const before = g.state.player.money;
+  g.doActivity('labor');
+  const winterGain = g.state.player.money - before;
+  const winterLog = (g.state.lastLog || []).join(' ');
+  assert(winterGain === 2, '冬季幫工賺了 ' + winterGain + ' 文，應為 2');
+  assert(winterLog.includes('兩文'), '冬季幫工沒有寫「兩文」，log=' + winterLog);
+
+  const g2 = makeGame(memoryStorage(), 3333);
+  drain(g2);
+  g2.state.player.hp = 999999;
+  g2.state.player.hpMax = 999999;
+  g2.state.day = 40;
+  g2.state.season = '秋';
+  const before2 = g2.state.player.money;
+  g2.doActivity('labor');
+  const autumnGain = g2.state.player.money - before2;
+  assert(autumnGain === 3, '秋季幫工賺了 ' + autumnGain + ' 文，應為 3');
+});
+
+check('冬季北路多扣四點氣血', () => {
+  const g = makeGame(memoryStorage(), 4444);
+  drain(g);
+  g.state.flags.joined_escort = true;
+  g.state.flags.north_unlocked = true;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+  g.state.season = '冬';
+  g.state.day = 100;
+  const before = g.state.player.hp;
+  g.doActivity('escort');
+  if (g.state.mode === 'story') drain(g);
+  const lost = before - g.state.player.hp;
+  assert(lost >= 16, '冬季北路只扣了 ' + lost + ' 點，應含風雪額外四點');
+});
+
+check('初雪只下一次', () => {
+  const g = makeGame(memoryStorage(), 5555);
+  drain(g);
+  g.state.season = '冬';
+  g.state.day = 95;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+  let guard = 0;
+  while (!g.state.flags.first_snow_seen && guard < 60) {
+    g.doActivity('labor');
+    if (g.state.mode === 'story') drain(g);
+    guard += 1;
+  }
+  assert(g.state.flags.first_snow_seen === true, '冬季跑了 ' + guard + ' 次也沒下雪');
+  const repeats = g.state.journal.filter((j) => j.text.includes('第一場雪')).length;
+  assert(repeats === 1, '初雪被重複寫入 ' + repeats + ' 次');
+});
+
+console.log('\n[11] 鏢局後院');
+check('擋刀之後才能去後院；去過一次就不在行動列表裡', () => {
+  const g = makeGame(memoryStorage(), 6666);
+  drain(g);
+  const before = g.activityList().find((a) => a.id === 'visit_gelao');
+  assert(before && before.enabled === false, '還沒受傷就能去後院');
+
+  g.state.flags.gelao_wounded = true;
+  const act = g.activityList().find((a) => a.id === 'visit_gelao');
+  assert(act && act.enabled === true, '受傷之後後院沒有解鎖');
+
+  const money = g.state.player.money = 999;
+  g.doActivity('visit_gelao');
+  drain(g);
+  assert(g.state.flags.yard_visited === true, '後院走完沒有留下 yard_visited');
+  assert(g.state.player.money === money - 6, '打酒沒有扣六文');
+  assert(g.state.mode === 'free', '後院沒有回到日常');
+  assert(g.activityList().find((a) => a.id === 'visit_gelao').enabled === false, '去過之後仍可再走首訪');
+  assert(g.activityList().find((a) => a.id === 'visit_gelao_again').enabled === true, '沒出現「去後院坐坐」');
+});
+
+check('後院：帶傷藥過去會留下褒獎見聞', () => {
+  const g = makeGame(memoryStorage(), 7777);
+  drain(g);
+  g.state.flags.gelao_wounded = true;
+  g.state.flags.has_medicine = true;
+  g.state.player.money = 999;
+  g.doActivity('visit_gelao');
+  const node = g.view();
+  assert(node.choices.some((c) => c.id === 'yard_medicine'), '有藥卻沒有「把藥放下」選項');
+
+  const pick = node.choices.find((c) => c.id === 'yard_medicine');
+  g.choose(pick.id);
+  drain(g);
+  assert(g.state.flags.yard_visited === true, '走完沒結束');
+  assert(g.state.journal.some((j) => j.text.includes('傷藥')), '沒有留下傷藥見聞');
+});
+
+console.log('\n[12] 殘卷第二層');
+check('體魄 ≥ 6 且持殘卷，打坐時才會浮出「勿視」', () => {
+  const evt = events.events.find((e) => e.id === 'scroll_second');
+  assert(evt, '找不到 scroll_second 事件');
+
+  const g = makeGame(memoryStorage(), 8888);
+  drain(g);
+  assert(testExpr(evt.expr, g.state, g.rng) === false, '沒殘卷時條件為真');
+  g.state.flags.has_scroll = true;
+  assert(testExpr(evt.expr, g.state, g.rng) === false, '體魄不足時條件為真');
+  g.state.player.body = 6;
+  assert(testExpr(evt.expr, g.state, g.rng) === true, '條件齊了仍為假');
+
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+  const hpMaxBefore = g.state.player.hpMax;
+  let guard = 0;
+  while (!g.state.flags.scroll_second && guard < 120) {
+    g.doActivity('meditate');
+    if (g.state.mode === 'story') drain(g);
+    guard += 1;
+  }
+  assert(g.state.flags.scroll_second === true, '打坐 ' + guard + ' 夜也沒浮出字');
+  assert(g.state.player.hpMax === hpMaxBefore + 5, '沒有加上 5 點氣血上限，實際 ' + g.state.player.hpMax);
+});
+
+const total = passed + failures.length;console.log(`\n${'─'.repeat(46)}`);
 console.log(`冒煙測試：${passed}/${total} 通過`);
 if (failures.length) {
   console.error(`失敗 ${failures.length} 項：`);
