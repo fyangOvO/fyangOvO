@@ -164,6 +164,14 @@ export class Game {
 
     const logs = applyEffects(this.state, act.effects, this.rng);
 
+    // 行動自帶劇情節點：先結算行動，再進對話（例如第一次應鏢）。
+    if (act.node) {
+      tickDay(this.state);
+      this.state.lastLog = logs;
+      this._enter(act.node, true);
+      return this.view();
+    }
+
     const chance = typeof act.eventChance === 'number' ? act.eventChance : 0.45;
     const pool = (this.events.events || [])
       .filter((e) => !e.pool || e.pool.length === 0 || e.pool.includes(activityId))

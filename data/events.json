@@ -72,6 +72,29 @@
       ],
       "journal": "歇了一日，什麼也沒做。",
       "eventChance": 0.2
+    },
+    {
+      "id": "escort_first",
+      "label": "去鏢局應鏢",
+      "hint": "每月十五，走一趟北路",
+      "expr": "flags.joined_escort == true && flags.north_unlocked != true",
+      "node": "road_1",
+      "effects": [{ "op": "log", "text": "應了一趟北路。" }],
+      "journal": "去鏢局應了北路的一趟差。"
+    },
+    {
+      "id": "escort",
+      "label": "跑鏢北路",
+      "hint": "四十里一趟，攢錢，也攢傷",
+      "expr": "flags.north_unlocked == true",
+      "effects": [
+        { "op": "add", "path": "player.money", "value": 18 },
+        { "op": "add", "path": "player.hp", "value": -12 },
+        { "op": "add", "path": "player.body", "value": 1 },
+        { "op": "log", "text": "北路一趟，十八文。" }
+      ],
+      "journal": "跟鏢局走了一趟北路，十八文。",
+      "eventChance": 0.6
     }
   ],
   "events": [
@@ -229,6 +252,121 @@
       "lines": ["這一日無事。狗在樹下睡了一整天。"],
       "effects": [],
       "journal": "無事的一日。"
+    },
+    {
+      "id": "road_bandit",
+      "title": "山口有人",
+      "weight": 3,
+      "pool": ["escort"],
+      "lines": [
+        "前面山口站著三個人。兩把刀，一把鋤頭。",
+        "老葛沒下馬，只把手按在刀柄上。車隊停了，很靜，只聽得見騾子喘氣。"
+      ],
+      "effects": [
+        {
+          "op": "if",
+          "expr": "player.body >= 3",
+          "then": [
+            { "op": "add", "path": "player.body", "value": 1 },
+            { "op": "add", "path": "player.hp", "value": -10 },
+            { "op": "add", "path": "player.money", "value": 5 },
+            { "op": "journal", "text": "北路山口遇匪。我跟在車側沒退，老葛一刀劈翻一個，剩下的跑了。手臂青了半個月。" }
+          ],
+          "else": [
+            { "op": "add", "path": "player.hp", "value": -15 },
+            { "op": "add", "path": "player.money", "value": -18 },
+            { "op": "journal", "text": "北路山口遇匪。護不住，丟了兩包鹽，工錢被扣了十八文。" }
+          ]
+        }
+      ],
+      "journal": "北路山口遇上山匪。"
+    },
+    {
+      "id": "road_axle",
+      "title": "車軸斷了",
+      "weight": 4,
+      "pool": ["escort"],
+      "lines": [
+        "走到一段碎石路上，車軸「咔」地斷了。",
+        "老葛罵了一句，叫人下車推。推了半里，日頭就偏西了。"
+      ],
+      "effects": [
+        { "op": "add", "path": "player.hp", "value": -8 },
+        { "op": "add", "path": "player.money", "value": -3 },
+        { "op": "journal", "text": "北路車軸斷了，推了半里車。天黑才到驛站。" }
+      ],
+      "journal": "北路車軸斷了。"
+    },
+    {
+      "id": "road_inn",
+      "title": "驛站過夜",
+      "weight": 4,
+      "pool": ["escort"],
+      "lines": [
+        "驛站只剩一間空房。老葛把門讓給你們幾個年輕人，自己在車邊靠了一夜。",
+        "夜裡有狼叫，很遠。"
+      ],
+      "effects": [
+        { "op": "add", "path": "player.hp", "value": 6 },
+        { "op": "add", "path": "player.money", "value": -2 },
+        { "op": "journal", "text": "北路夜宿驛站。老葛把空房讓給我們，自己在車邊靠了一夜。" }
+      ],
+      "journal": "驛站過夜。"
+    },
+    {
+      "id": "road_white",
+      "title": "天上白線",
+      "weight": 2,
+      "pool": ["escort"],
+      "lines": [
+        "午后，天上有東西過去。很細的一道白線，比箭快，沒有聲音。",
+        "老葛抬頭看了一眼，抬手讓車隊停下，等那道線徹底沒了才繼續走。",
+        "誰也沒問。"
+      ],
+      "effects": [
+        { "op": "add", "path": "player.insight", "value": 2 },
+        { "op": "journal", "text": "北路上看見一道白線自天上過去，無聲。老葛讓車隊停下來等它走遠。" }
+      ],
+      "journal": "北路上看見一道白線。"
+    },
+    {
+      "id": "road_hurt",
+      "title": "路邊的人",
+      "weight": 2,
+      "once": true,
+      "pool": ["escort"],
+      "node": "evt_road_hurt",
+      "journal": "北路邊躺著一個斷腿的人。"
+    },
+    {
+      "id": "road_talk",
+      "title": "老葛講路",
+      "weight": 3,
+      "pool": ["escort"],
+      "lines": [
+        "歇腳時老葛蹲在車輪邊，用布擦刀。",
+        "「走北路，記三樣：不回頭、不看白、不撿東西。」他把刀插回腰裡，「記不住，下次別來。」"
+      ],
+      "effects": [
+        { "op": "add", "path": "player.insight", "value": 1 },
+        { "op": "journal", "text": "老葛教走北路的三樣規矩：不回頭、不看白、不撿東西。" }
+      ],
+      "journal": "老葛講北路的規矩。"
+    },
+    {
+      "id": "road_light_cart",
+      "title": "回程空車",
+      "weight": 3,
+      "pool": ["escort"],
+      "lines": [
+        "回程車上是空的，走得比來時快。",
+        "有人哼起小調，跑調跑得很厲害，沒人笑他。"
+      ],
+      "effects": [
+        { "op": "add", "path": "player.hp", "value": 4 },
+        { "op": "add", "path": "player.fame", "value": 1 }
+      ],
+      "journal": "回程空車走得快，有人哼小調。"
     }
   ]
 }

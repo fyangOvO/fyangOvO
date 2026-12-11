@@ -28,6 +28,7 @@ npm run serve 8123
 - 有選項就點選項，沒選項就點「繼續」（或按 Enter）。
 - 主線走完進入**日常模式**：一日選一件事做，日子就往前走。
 - 左側是人物狀態與見聞；見聞是唯一的長期記錄。
+- 在縣城鏢局接過搬貨（`joined_escort`）之後，日常會多出「去鏢局應鏢」——那是北路支線；走完一次解鎖可重複的「跑鏢北路」。
 
 ## 專案結構
 
@@ -41,8 +42,8 @@ src/engine/rng.js           確定性隨機
 src/engine/save.js          版本化存檔 + .bak 回退
 src/engine/game.js          對話圖 / 日常推進 / 存讀檔
 src/llm/adapter.js          LLM 接頭（預設關閉）
-data/dialogue.json          28 節點、38 選項
-data/events.json            6 行動、13 事件
+data/dialogue.json          40 節點、48 選項
+data/events.json            8 行動、20 事件
 docs/01-技術大綱.md
 docs/02-遊戲大綱.md
 tools/serve.mjs             零依賴靜態伺服器

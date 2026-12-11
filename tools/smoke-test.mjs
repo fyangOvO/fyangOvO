@@ -98,7 +98,11 @@ console.log('\n[3] 分支遍歷');
 check('所有非事件節點都能走到', () => {
   // 事件節點從活動隨機觸發，不屬於主線；連它的後續節點一起排除。
   const eventOnly = new Set();
-  const seeds = (events.events || []).map((e) => e.node).filter(Boolean);
+  // 事件與「自帶節點的行動」都是從日常模式進去的入口，不算主線分支。
+  const seeds = [
+    ...(events.events || []).map((e) => e.node),
+    ...(events.activities || []).map((a) => a.node)
+  ].filter(Boolean);
   const queue = [...seeds];
   while (queue.length) {
     const cur = queue.pop();
@@ -297,6 +301,60 @@ check('存檔 → 再讀回 → 再跑 10 日，狀態仍可推進', () => {
     if (g2.state.mode === 'story') drain(g2);
   }
   assert(g2.state.day === g.state.day + 10, '讀檔後日期推進異常');
+});
+
+console.log('\n[7] 鏢局北路');
+check('應鏢 → 走完北路 → 解鎖「跑鏢北路」，且北路可以再跑一日', () => {
+  const g = makeGame(memoryStorage(), 5150);
+
+  // 主線：河灘 → 村口 → 縣城，選搬貨（拿到 joined_escort）
+  const ops = [
+    ['advance'],
+    ['choose', 'take'],
+    ['advance'],
+    ['choose', 'ask'],
+    ['advance'],
+    ['choose', 'earn'],
+    ['choose', 'porter'],
+    ['choose', 'take_job'],
+    ['advance'],
+    ['advance']
+  ];
+  for (const [kind, arg] of ops) {
+    if (kind === 'advance') g.advance();
+    else g.choose(arg);
+  }
+  drain(g);
+  assert(g.state.mode === 'free', '沒有回到日常');
+  assert(g.state.flags.joined_escort === true, '沒有拿到 joined_escort');
+
+  const before = g.activityList();
+  const first = before.find((a) => a.id === 'escort_first');
+  assert(first, '日常裡沒有「去鏢局應鏢」');
+  assert(first.enabled === true, '應鏢沒有在 joined_escort 之後解鎖');
+  const locked = before.find((a) => a.id === 'escort');
+  assert(locked && locked.enabled === false, '「跑鏢北路」在走完之前不該可選');
+
+  const dayBefore = g.state.day;
+  const moneyBefore = g.state.player.money;
+  g.doActivity('escort_first');
+  assert(g.state.mode === 'story', '應鏢沒有進入北路劇情');
+  assert(g.state.nodeId === 'road_1', '應鏢沒有落在 road_1，實際在 ' + g.state.nodeId);
+  assert(g.state.day === dayBefore + 1, '應鏢沒有消耗一日');
+
+  drain(g);
+  assert(g.state.mode === 'free', '北路走不出去');
+  assert(g.state.flags.north_unlocked === true, '走完北路沒有解鎖 north_unlocked');
+  assert(g.state.player.money > moneyBefore, '走完北路沒有拿到工錢');
+
+  const after = g.activityList().find((a) => a.id === 'escort');
+  assert(after && after.enabled === true, '「跑鏢北路」沒有解鎖');
+
+  const day2 = g.state.day;
+  g.doActivity('escort');
+  if (g.state.mode === 'story') drain(g);
+  assert(g.state.mode === 'free', '跑鏢北路卡在對話裡');
+  assert(g.state.day === day2 + 1, '跑鏢北路沒有推進一日');
 });
 
 const total = passed + failures.length;

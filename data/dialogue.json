@@ -623,6 +623,231 @@
           ]
         }
       ]
+    },
+
+    "road_1": {
+      "scene": "縣城 · 鏢局門前",
+      "speaker": "旁白",
+      "lines": [
+        "天沒亮，鏢局門口已經站了十幾個人。騾子噴著白氣，車上是鹽包、鐵器，還有一口上了鎖的木箱。",
+        "趟子手姓葛，四十來歲，左臉一道疤。「規矩三條。」他伸出三根手指，「一日四十里，天黑不走，路上不許撿東西。」",
+        "「誰撿了，自己吞下去，別讓我看見。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.north_first", "value": true },
+        { "op": "journal", "text": "第一次跟鏢局走北路。老葛定了三條規矩，第三條是不許撿東西。" },
+        { "op": "log", "text": "上路。四十里。" }
+      ],
+      "next": "road_2"
+    },
+    "road_2": {
+      "scene": "官道 · 出城十里",
+      "speaker": "旁白",
+      "lines": [
+        "出城十里，官道變窄，兩邊是荒了的田，秸稈還站在地裡。",
+        "老葛把你排在車尾：「你看後頭。看見什麼，喊一聲，別自己跑。」",
+        "他說完就往前去了，腰上掛著一把沒鞘的刀。"
+      ],
+      "choices": [
+        {
+          "id": "road_ask",
+          "text": "趕上去問：北邊到底怎麼了",
+          "next": "road_ask"
+        },
+        {
+          "id": "road_quiet",
+          "text": "不出聲，盯著後頭",
+          "effects": [{ "op": "add", "path": "player.insight", "value": 1 }],
+          "next": "road_3"
+        }
+      ]
+    },
+    "road_ask": {
+      "scene": "官道 · 車隊前頭",
+      "speaker": "老葛",
+      "lines": [
+        "「前月山塌。」他沒回頭，「官家派了三十個人上去，回來七個。」",
+        "「回來那七個，話都不會說了。有一個，見了白顏色的石頭就往地上跪。」",
+        "「所以規矩才有一條：看見白的，別碰。」"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.insight", "value": 2 },
+        { "op": "journal", "text": "老葛說北路塌山的事：官家三十人上去，只回來七個，回來的話都不會說了。" }
+      ],
+      "next": "road_3"
+    },
+    "road_3": {
+      "scene": "山路 · 塌方處",
+      "speaker": "旁白",
+      "lines": [
+        "晌午過後，山就變了樣。",
+        "半座峰沒了。不是塌成一堆石頭，是像被誰舀走了一勺，斷口整整齊齊。",
+        "露出的山體白得刺眼，石頭表面像潑過一層釉。風裡有股燒鐵的味道。",
+        "車隊停下來。老葛站在最前面，很久沒動。"
+      ],
+      "choices": [
+        {
+          "id": "road_look",
+          "text": "說要去解手，繞到近前看一眼",
+          "next": "road_glass"
+        },
+        {
+          "id": "road_pass",
+          "text": "不離隊，跟著車隊過去",
+          "effects": [{ "op": "journal", "text": "路過塌了半邊的山。老葛不讓看，誰也沒敢多看。" }],
+          "next": "road_4"
+        }
+      ]
+    },
+    "road_glass": {
+      "scene": "塌方處 · 近前",
+      "speaker": "旁白",
+      "lines": [
+        "石頭真的是琉璃。你踩上去，腳下滑了一下。",
+        "裂縫裡嵌著一截東西——劍身，斷的。斷口很新，銀色，沒有一點鏽。",
+        "你伸手。指尖還沒碰到，後領被人一把拽住。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.saw_glass", "value": true },
+        { "op": "add", "path": "player.insight", "value": 3 },
+        { "op": "add", "path": "player.hp", "value": -6 },
+        { "op": "journal", "text": "塌方處的琉璃石裡嵌著半截斷劍，斷口新得像昨天才折的。老葛把我拽走了。" }
+      ],
+      "next": "road_glass_2"
+    },
+    "road_glass_2": {
+      "scene": "塌方處 · 近前",
+      "speaker": "老葛",
+      "lines": [
+        "「你不要命了。」他聲音很輕，輕得像怕被誰聽見。",
+        "「這種東西，看一眼就折壽。」他把你往回推，「走了。」"
+      ],
+      "next": "road_4"
+    },
+    "road_4": {
+      "scene": "驛站 · 夜",
+      "speaker": "旁白",
+      "lines": [
+        "驛站的牆塌了一角，掌櫃不問話，只收錢。",
+        "火堆邊圍著五個人。有人分乾糧，有人把濕鞋脫下來烤，鞋底冒白氣。",
+        "「那天天上有兩點光。」一個年輕鏢師忽然說，「一前一後。前頭那個，是在逃。」"
+      ],
+      "choices": [
+        {
+          "id": "road_listen",
+          "text": "挪過去，坐到火邊",
+          "next": "road_fire"
+        },
+        {
+          "id": "road_sleep",
+          "text": "找個牆角睡，明日還有四十里",
+          "effects": [
+            { "op": "add", "path": "player.hp", "value": 4 },
+            { "op": "journal", "text": "驛站牆角睡了一夜。火堆邊有人在說話，沒聽完就睡了。" }
+          ],
+          "next": "road_5"
+        }
+      ]
+    },
+    "road_fire": {
+      "scene": "驛站 · 火堆邊",
+      "speaker": "年輕鏢師",
+      "lines": [
+        "「後面那個追上來了。」他用樹枝撥了撥火，「然後山就塌了。」",
+        "「沒人看見他們打了什麼。只看見光——白的，亮得眼睛疼，一閃就沒了。」",
+        "「第二天上山，石頭全是熱的。第三天還是熱的。」",
+        "老葛把酒碗往地上一放：「睡。」"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.insight", "value": 2 },
+        { "op": "journal", "text": "驛站夜話：那天天上有兩點光，一前一後，前頭那個在逃。山塌之後，石頭三天還是熱的。" }
+      ],
+      "next": "road_5"
+    },
+    "road_5": {
+      "scene": "青石鎮 · 貨棧",
+      "speaker": "旁白",
+      "lines": [
+        "第三天晌午到青石鎮。鎮子比縣城小，街上沒什麼人，幌子被風吹得直響。",
+        "貨棧掌櫃點完數，把銀子推過來。老葛當面分了，多給你兩文。",
+        "「你車尾看得住。」"
+      ],
+      "choices": [
+        {
+          "id": "road_offer",
+          "text": "問：下個月還缺人嗎",
+          "next": "road_offer"
+        },
+        {
+          "id": "road_take",
+          "text": "收下錢，不多話",
+          "effects": [
+            { "op": "add", "path": "player.money", "value": 6 },
+            { "op": "journal", "text": "到青石鎮交了貨，分了工錢，多的兩文是老葛賞的。" }
+          ],
+          "next": "road_end"
+        }
+      ]
+    },
+    "road_offer": {
+      "scene": "青石鎮 · 貨棧",
+      "speaker": "老葛",
+      "lines": [
+        "「每月十五，鏢局點人。」他把刀往肩上一扛，「你要來，就別帶多話，也別帶膽子。」",
+        "他走了兩步，回頭補一句：「還有——路上撿到的東西，別往家裡帶。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.north_unlocked", "value": true },
+        { "op": "add", "path": "player.money", "value": 6 },
+        { "op": "add", "path": "player.fame", "value": 2 },
+        { "op": "journal", "text": "老葛說每月十五鏢局點人。往後可以跟著走北路。" }
+      ],
+      "next": "road_end"
+    },
+    "road_end": {
+      "scene": "回程 · 村口",
+      "speaker": "旁白",
+      "lines": [
+        "回程走了兩天。到村口時天已經黑了，老槐樹下沒有人。",
+        "你把錢放進床底的罈子，數了兩遍。罈子底已經有一層了。",
+        "以後每月十五，你可以跟著鏢局走一趟北路。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.north_unlocked", "value": true },
+        { "op": "journal", "text": "第一次走完北路，回到村裡。床底的罈子沉了一點。" }
+      ],
+      "next": null
+    },
+
+    "evt_road_hurt": {
+      "scene": "北路 · 路邊溝",
+      "speaker": "旁白",
+      "lines": [
+        "路邊溝裡躺著一個人，衣服不是本地樣式，腿上全是血。人還有氣。",
+        "老葛在車隊前頭喊：「別停！北路不停人！」",
+        "車輪壓過碎石，聲音很響。"
+      ],
+      "choices": [
+        {
+          "id": "road_help",
+          "text": "把他拖上車尾，慢半日就慢半日",
+          "effects": [
+            { "op": "add", "path": "player.money", "value": -5 },
+            { "op": "add", "path": "player.fame", "value": 3 },
+            { "op": "add", "path": "player.hp", "value": -6 },
+            { "op": "journal", "text": "北路邊撿回一個斷腿的外鄉人，賠了五文、慢了半日，老葛一路上沒跟我說話。" }
+          ]
+        },
+        {
+          "id": "road_ignore",
+          "text": "聽老葛的，別停",
+          "effects": [
+            { "op": "add", "path": "player.insight", "value": 1 },
+            { "op": "journal", "text": "北路邊躺著一個人。車沒停。走出半里，我還聽見他在後面喊。" }
+          ]
+        }
+      ]
     }
   }
 }
+

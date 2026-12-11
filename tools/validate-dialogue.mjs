@@ -132,6 +132,9 @@ const stack = [dialogue.startNode];
 for (const evt of events.events || []) {
   if (evt.node) stack.push(evt.node);
 }
+for (const act of events.activities || []) {
+  if (act.node) stack.push(act.node);
+}
 while (stack.length) {
   const cur = stack.pop();
   if (!cur || reachable.has(cur)) continue;
@@ -155,6 +158,9 @@ for (const act of events.activities || []) {
   activityIds.add(act.id);
   checkExpr(act.expr, `${where}.expr`, true);
   checkEffects(act.effects, `${where}.effects`);
+  if (act.node && !nodes[act.node]) {
+    errors.push(`${where}: 自帶節點不存在「${act.node}」`);
+  }
 }
 
 for (const evt of events.events || []) {
