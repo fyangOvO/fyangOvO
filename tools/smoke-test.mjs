@@ -357,6 +357,56 @@ check('應鏢 → 走完北路 → 解鎖「跑鏢北路」，且北路可以再
   assert(g.state.day === day2 + 1, '跑鏢北路沒有推進一日');
 });
 
+console.log('\n[8] NPC 記憶');
+check('老葛：走滿三趟北路才點名，之後每趟多給兩文', () => {
+  const g = makeGame(memoryStorage(), 90210);
+  drain(g);
+  g.state.flags.joined_escort = true;
+  g.state.flags.north_unlocked = true;
+  g.state.flags.gelao_trips = 0;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+
+  let guard = 0;
+  while (!g.state.flags.gelao_named && guard < 200) {
+    g.doActivity('escort');
+    if (g.state.mode === 'story') drain(g);
+    g.state.player.hp = g.state.player.hpMax;
+    guard += 1;
+  }
+  assert(g.state.flags.gelao_named === true, '走了 ' + guard + ' 趟北路，老葛一直沒點名');
+  assert(guard >= 3, '不到三趟就被點名了，條件沒生效（' + guard + ' 趟）');
+
+  g.doActivity('escort');
+  if (g.state.mode === 'story') drain(g);
+  const log = (g.state.lastLog || []).join(' ');
+  assert(log.includes('多給了兩文'), '點名之後沒有多給兩文，log=' + log);
+});
+
+check('藥攤：見過掌心的傷之後，下一次趕集會被認出來', () => {
+  const g = makeGame(memoryStorage(), 31337);
+  drain(g);
+  g.state.flags.npc_noticed = true;
+
+  let guard = 0;
+  while (!g.state.flags.yaotan_known && guard < 200) {
+    g.doActivity('market');
+    if (g.state.mode === 'story') drain(g);
+    guard += 1;
+  }
+  assert(g.state.flags.yaotan_known === true, '趕了 ' + guard + ' 次集，藥攤一直沒認出人');
+});
+
+check('沒見過傷的人，藥攤不會主動認人', () => {
+  const g = makeGame(memoryStorage(), 5150);
+  drain(g);
+  for (let i = 0; i < 60; i += 1) {
+    g.doActivity('market');
+    if (g.state.mode === 'story') drain(g);
+  }
+  assert(!g.state.flags.yaotan_known, '條件未成立卻觸發了藥攤認人');
+});
+
 const total = passed + failures.length;
 console.log(`\n${'─'.repeat(46)}`);
 console.log(`冒煙測試：${passed}/${total} 通過`);

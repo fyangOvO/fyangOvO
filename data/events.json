@@ -91,7 +91,16 @@
         { "op": "add", "path": "player.money", "value": 18 },
         { "op": "add", "path": "player.hp", "value": -12 },
         { "op": "add", "path": "player.body", "value": 1 },
-        { "op": "log", "text": "北路一趟，十八文。" }
+        { "op": "add", "path": "flags.gelao_trips", "value": 1 },
+        {
+          "op": "if",
+          "expr": "flags.gelao_named == true",
+          "then": [
+            { "op": "add", "path": "player.money", "value": 2 },
+            { "op": "log", "text": "北路一趟。老葛多給了兩文。" }
+          ],
+          "else": [{ "op": "log", "text": "北路一趟，十八文。" }]
+        }
       ],
       "journal": "跟鏢局走了一趟北路，十八文。",
       "eventChance": 0.6
@@ -367,6 +376,26 @@
         { "op": "add", "path": "player.fame", "value": 1 }
       ],
       "journal": "回程空車走得快，有人哼小調。"
+    },
+    {
+      "id": "gelao_name",
+      "title": "點名",
+      "weight": 6,
+      "pool": ["escort"],
+      "once": true,
+      "expr": "flags.gelao_trips >= 3 && flags.gelao_named != true",
+      "node": "evt_gelao_name",
+      "journal": "老葛點名時叫了我的名字。"
+    },
+    {
+      "id": "yaotan_again",
+      "title": "藥攤認人",
+      "weight": 7,
+      "pool": ["market"],
+      "once": true,
+      "expr": "flags.npc_noticed == true && flags.yaotan_known != true",
+      "node": "evt_yaotan_again",
+      "journal": "藥攤的外鄉人記得我手上的那道疤。"
     }
   ]
 }

@@ -814,6 +814,7 @@
       ],
       "onEnter": [
         { "op": "set", "path": "flags.north_unlocked", "value": true },
+        { "op": "add", "path": "flags.gelao_trips", "value": 1 },
         { "op": "journal", "text": "第一次走完北路，回到村裡。床底的罈子沉了一點。" }
       ],
       "next": null
@@ -847,7 +848,103 @@
           ]
         }
       ]
+    },
+
+    "evt_gelao_name": {
+      "scene": "縣城 · 鏢局門前",
+      "speaker": "旁白",
+      "lines": [
+        "點名。老葛拿著一本翻爛的冊子，一個一個念。",
+        "「王二。」「李狗子。」「陳七。」",
+        "念到車尾的時候，他停了一下。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.gelao_named", "value": true },
+        { "op": "add", "path": "player.fame", "value": 2 },
+        { "op": "journal", "text": "老葛點名時，第一次叫了我的名字。「林九。」以前他叫我車尾那個。" }
+      ],
+      "next": "evt_gelao_name_2"
+    },
+    "evt_gelao_name_2": {
+      "scene": "縣城 · 鏢局門前",
+      "speaker": "老葛",
+      "lines": [
+        "「林九。」",
+        "他把冊子合上，往你這邊看了一眼，很短。",
+        "「車尾那個，往後站第三個。」"
+      ],
+      "choices": [
+        {
+          "id": "gelao_answer",
+          "text": "應一聲：「在。」",
+          "effects": [
+            { "op": "add", "path": "player.fame", "value": 1 },
+            { "op": "journal", "text": "應了一聲「在」。老葛沒回頭，把我排到第三個位置——離他近了兩個。" }
+          ]
+        },
+        {
+          "id": "gelao_silent",
+          "text": "不出聲，只把車尾的繩子又繫緊一遍",
+          "effects": [
+            { "op": "add", "path": "player.insight", "value": 1 },
+            { "op": "journal", "text": "沒應聲，把車尾的繩子又繫緊一遍。老葛在冊子上補了一筆。" }
+          ]
+        }
+      ]
+    },
+
+    "evt_yaotan_again": {
+      "scene": "縣城 · 藥攤",
+      "speaker": "旁白",
+      "lines": [
+        "還是那個攤子，還是那個外鄉人。",
+        "他正在給別人抓藥，抬頭看了你一眼，手沒停：「手。」",
+        "你把手伸過去。他看了看掌心那道舊疤，皺眉。"
+      ],
+      "onEnter": [{ "op": "log", "text": "藥攤的外鄉人記得我。" }],
+      "next": "evt_yaotan_again_2"
+    },
+    "evt_yaotan_again_2": {
+      "scene": "縣城 · 藥攤",
+      "speaker": "外鄉人",
+      "lines": [
+        "「兩個月了。」他說，「這種傷，本該一個月就好。」",
+        "他把你的手翻過來又翻過去，指腹壓在疤上，很輕。",
+        "「你是做什麼的？」"
+      ],
+      "choices": [
+        {
+          "id": "yaotan_road",
+          "text": "「我走北路。」",
+          "effects": [
+            { "op": "set", "path": "flags.yaotan_known", "value": true },
+            { "op": "add", "path": "player.insight", "value": 2 },
+            { "op": "add", "path": "player.hp", "value": 8 },
+            { "op": "journal", "text": "藥攤外鄉人問我做什麼的。我說走北路。他沉默了很久，塞給我一包藥，沒收錢。" }
+          ]
+        },
+        {
+          "id": "yaotan_ask",
+          "text": "「這是什麼傷？」",
+          "effects": [
+            { "op": "set", "path": "flags.yaotan_known", "value": true },
+            { "op": "add", "path": "player.insight", "value": 2 },
+            { "op": "add", "path": "player.hp", "value": 6 },
+            { "op": "journal", "text": "問外鄉人這是什麼傷。他說不知道，只知道不是人做的。給了我一包藥，不收錢。" }
+          ]
+        },
+        {
+          "id": "yaotan_leave",
+          "text": "把手抽回來，走開",
+          "effects": [
+            { "op": "add", "path": "player.insight", "value": 1 },
+            { "op": "set", "path": "flags.yaotan_known", "value": true },
+            { "op": "journal", "text": "把傷手抽回來走開了。走出十幾步，聽見他在後面喊了一聲，沒回頭。" }
+          ]
+        }
+      ]
     }
   }
 }
+
 
