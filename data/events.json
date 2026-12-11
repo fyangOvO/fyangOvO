@@ -208,6 +208,18 @@
       ],
       "journal": "在鹽井絞了一日繩，七文。",
       "eventChance": 0.6
+    },
+    {
+      "id": "ask_seal",
+      "label": "去縣城問印",
+      "hint": "刻章的攤子，刀很小",
+      "expr": "flags.seal_seen == true && flags.seal_asked != true",
+      "node": "seal_1",
+      "effects": [
+        { "op": "add", "path": "player.money", "value": -2 },
+        { "op": "log", "text": "走了一趟縣城，兩文腳錢。" }
+      ],
+      "journal": "帶著殘卷去縣城問印。"
     }
   ],
   "events": [
@@ -576,6 +588,15 @@
       "node": "evt_salt_watcher"
     },
     {
+      "id": "scroll_seal",
+      "title": "折縫裡的一點紅",
+      "weight": 10,
+      "pool": ["meditate", "rest"],
+      "once": true,
+      "expr": "flags.has_scroll == true && player.insight >= 12 && flags.seal_seen != true",
+      "node": "evt_scroll_seal"
+    },
+    {
       "id": "salt_named",
       "title": "五道炭痕",
       "weight": 12,
@@ -592,6 +613,15 @@
       "once": true,
       "expr": "flags.salt_hand_met == true && flags.salt_settled >= 2 && flags.salt_hand_helped != true",
       "node": "evt_salt_hand"
+    },
+    {
+      "id": "seal_stranger",
+      "title": "不蓋在紙上",
+      "weight": 12,
+      "pool": ["market"],
+      "once": true,
+      "expr": "flags.seal_asked == true && flags.yaotan_known == true && flags.seal_stranger_read != true",
+      "node": "evt_seal_stranger"
     }
   ]
 }

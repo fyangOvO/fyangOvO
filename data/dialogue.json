@@ -1532,9 +1532,154 @@
         { "op": "journal", "text": "斷指的鹽工給了我一條布，讓我把手纏上。他說嘴裡有鹽，越咬越爛。" }
       ],
       "next": null
+    },
+
+    "evt_scroll_seal": {
+      "scene": "你的屋 · 深夜",
+      "speaker": "旁白",
+      "lines": [
+        "燈芯短了。你把殘卷往燈邊挪了挪，怕燒著。",
+        "就在那一頁的邊角，折縫裡，有一點紅。",
+        "不是字。是一枚印，只有半粒米大，朱色淡得快要沒有。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.seal_seen", "value": true },
+        { "op": "add", "path": "player.insight", "value": 2 },
+        { "op": "journal", "text": "殘卷邊角有一枚很小的朱印，不在正文裡，壓在折縫上。" }
+      ],
+      "next": "evt_scroll_seal_2"
+    },
+    "evt_scroll_seal_2": {
+      "scene": "你的屋 · 深夜",
+      "speaker": "旁白",
+      "lines": [
+        "你把它對著燈。印沒有邊，也沒有字，只有一團很細的紋。",
+        "看久了，那團紋像是按下去之後，就沒有再抬起來的一根手指。",
+        "你忽然想起開頭那半句被劃掉的話——原來劃它的人，也看見過這個。"
+      ],
+      "choices": [
+        {
+          "id": "seal_keep",
+          "text": "收好。明天去縣城問人",
+          "effects": [{ "op": "journal", "text": "把殘卷收進枕下，想著明天去縣城問問刻章的。" }]
+        },
+        {
+          "id": "seal_blow",
+          "text": "吹燈，不看了",
+          "effects": [
+            { "op": "add", "path": "player.insight", "value": 1 },
+            { "op": "journal", "text": "吹了燈。那點紅還在眼皮底下，像燈芯沒熄。" }
+          ]
+        }
+      ]
+    },
+
+    "seal_1": {
+      "scene": "縣城 · 刻章攤",
+      "speaker": "旁白",
+      "lines": [
+        "刻章的老頭在給人刻一枚木印，刀很小，削下來的木屑捲成細條。",
+        "我把殘卷攤開，指著那個角。",
+        "他放下刀，把紙拿遠一點，又拿近一點。"
+      ],
+      "onEnter": [{ "op": "log", "text": "縣城。刻章的攤子。" }],
+      "choices": [
+        {
+          "id": "seal_ask",
+          "text": "「您認得嗎？」",
+          "next": "seal_2"
+        },
+        {
+          "id": "seal_take_back",
+          "text": "把紙收回來，不問了",
+          "effects": [
+            { "op": "add", "path": "player.insight", "value": 1 },
+            { "op": "journal", "text": "到了刻章攤前，又把紙收了回來。有些東西拿出來，就收不回去了。" }
+          ],
+          "next": null
+        }
+      ]
+    },
+    "seal_2": {
+      "scene": "縣城 · 刻章攤",
+      "speaker": "刻章的老頭",
+      "lines": [
+        "「這不是印。」他說。",
+        "「官印有邊，四方；私印有名，有姓。這個，什麼都沒有。」",
+        "他把紙推回來，聲音低了一點：「你從哪來的？」"
+      ],
+      "choices": [
+        {
+          "id": "seal_honest",
+          "text": "說是河灘撿的",
+          "next": "seal_3"
+        },
+        {
+          "id": "seal_silent",
+          "text": "不說",
+          "effects": [{ "op": "add", "path": "player.insight", "value": 1 }],
+          "next": "seal_3"
+        }
+      ]
+    },
+    "seal_3": {
+      "scene": "縣城 · 刻章攤",
+      "speaker": "刻章的老頭",
+      "lines": [
+        "他沒再問。把紙壓在一塊木頭底下，壓了一會兒，才還給我。",
+        "「別再問了。」他說，「問到不該問的人，紙就沒了。」",
+        "他重新拿起刀，木屑又開始往下掉。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.seal_asked", "value": true },
+        { "op": "add", "path": "player.insight", "value": 2 },
+        { "op": "journal", "text": "刻章的老頭說這不是印：官印有邊，私印有名，這個什麼都沒有。他讓我別再問。" }
+      ],
+      "next": null
+    },
+
+    "evt_seal_stranger": {
+      "scene": "縣城 · 藥攤",
+      "speaker": "旁白",
+      "lines": [
+        "我把殘卷的事說了一半，把那個角給他看。",
+        "他只看了一眼，就還給我。",
+        "「這種印，不蓋在紙上。」"
+      ],
+      "choices": [
+        {
+          "id": "seal_where",
+          "text": "「蓋在哪？」",
+          "next": "evt_seal_stranger_2"
+        },
+        {
+          "id": "seal_drop",
+          "text": "不再問，把紙收起來",
+          "effects": [
+            { "op": "add", "path": "player.insight", "value": 2 },
+            { "op": "journal", "text": "沒問下去。把紙收起來的時候，手在抖。" }
+          ]
+        }
+      ]
+    },
+    "evt_seal_stranger_2": {
+      "scene": "縣城 · 藥攤",
+      "speaker": "藥攤外鄉人",
+      "lines": [
+        "他把藥包好，繫上繩。",
+        "「蓋在名字上。」",
+        "他把藥遞過來，手很穩。「你的名字，別隨便給人寫。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.seal_stranger_read", "value": true },
+        { "op": "add", "path": "player.insight", "value": 3 },
+        { "op": "journal", "text": "藥攤的外鄉人說，那枚印不蓋在紙上，蓋在名字上。他讓我別隨便把名字給人寫。" }
+      ],
+      "next": null
     }
   }
 }
+
 
 
 

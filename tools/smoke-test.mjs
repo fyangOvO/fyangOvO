@@ -843,6 +843,77 @@ check('斷指的鹽工第二次見面，會給一條布（氣血上限 +3）', (
   assert(g.state.player.hpMax === hpMaxBefore + 3, '沒有加上 3 點氣血上限');
 });
 
+console.log('\n[16] 殘卷第三層：印');
+check('悟性 ≥ 12 且持殘卷，才會在燈下看見那點紅', () => {
+  const evt = events.events.find((e) => e.id === 'scroll_seal');
+  assert(evt, '找不到 scroll_seal 事件');
+  const g = makeGame(memoryStorage(), 47281);
+  drain(g);
+  assert(testExpr(evt.expr, g.state, g.rng) === false, '沒殘卷就看到印');
+  g.state.flags.has_scroll = true;
+  g.state.player.insight = 11;
+  assert(testExpr(evt.expr, g.state, g.rng) === false, '悟性不足就看到印');
+  g.state.player.insight = 12;
+  assert(testExpr(evt.expr, g.state, g.rng) === true, '條件齊了仍看不到印');
+
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+  let guard = 0;
+  while (!g.state.flags.seal_seen && guard < 100) {
+    g.doActivity('meditate');
+    if (g.state.mode === 'story') drain(g);
+    guard += 1;
+  }
+  assert(g.state.flags.seal_seen === true, '打坐 ' + guard + ' 夜也沒看見印');
+});
+
+check('問印：走到刻章攤，問完留下 seal_asked；不問可下次再來', () => {
+  const g = makeGame(memoryStorage(), 58392);
+  drain(g);
+  assert(!g.activityList().find((a) => a.id === 'ask_seal').enabled, '沒看見印就能去問');
+  g.state.flags.seal_seen = true;
+  g.state.player.money = 50;
+  assert(g.activityList().find((a) => a.id === 'ask_seal').enabled, '看見印卻不能去問');
+
+  g.doActivity('ask_seal');
+  assert(g.state.flags.seal_asked !== true, '剛到攤前就記了問過');
+  const back = g.view().choices.find((c) => c.id === 'seal_take_back');
+  assert(back, '刻章攤沒有「把紙收回來」');
+  g.choose('seal_take_back');
+  drain(g);
+  assert(g.state.flags.seal_asked !== true, '收回紙也算問過了');
+  assert(g.activityList().find((a) => a.id === 'ask_seal').enabled, '收回紙之後不能再去');
+
+  g.doActivity('ask_seal');
+  g.choose('seal_ask');
+  g.choose('seal_honest');
+  drain(g);
+  assert(g.state.flags.seal_asked === true, '問完沒有留下 seal_asked');
+  assert(g.state.player.insight >= 2, '問印沒有加悟性');
+});
+
+check('藥攤外鄉人看印：要問過刻章的、也被他認過，才會說「蓋在名字上」', () => {
+  const evt = events.events.find((e) => e.id === 'seal_stranger');
+  assert(evt, '找不到 seal_stranger 事件');
+  const g = makeGame(memoryStorage(), 69123);
+  drain(g);
+  g.state.flags.seal_asked = true;
+  assert(testExpr(evt.expr, g.state, g.rng) === false, '藥攤還沒認人就會講印');
+  g.state.flags.yaotan_known = true;
+  assert(testExpr(evt.expr, g.state, g.rng) === true, '條件齊了仍不講印');
+
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+  let guard = 0;
+  while (!g.state.flags.seal_stranger_read && guard < 120) {
+    g.doActivity('market');
+    if (g.state.mode === 'story') drain(g);
+    guard += 1;
+  }
+  assert(g.state.flags.seal_stranger_read === true, '趕了 ' + guard + ' 次集也沒講');
+  assert(g.state.journal.some((j) => j.text.includes('蓋在名字上') || j.text.includes('名字給人寫')), '沒有留下那句話');
+});
+
 const total = passed + failures.length;console.log(`\n${'─'.repeat(46)}`);
 console.log(`冒煙測試：${passed}/${total} 通過`);
 if (failures.length) {
