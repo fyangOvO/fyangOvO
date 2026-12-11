@@ -1236,9 +1236,96 @@
           ]
         }
       ]
+    },
+
+    "evt_town_night": {
+      "scene": "青石鎮 · 夜",
+      "speaker": "旁白",
+      "lines": [
+        "到青石鎮時天已經黑透。往常這時候要連夜趕回，今夜領頭的看了看天，說不走了。",
+        "車趕進鎮尾的車馬店，院裡還停著兩輛車，燈籠掛得很低。",
+        "「通鋪三文。」他說，「自己看著辦。」"
+      ],
+      "onEnter": [{ "op": "log", "text": "青石鎮。今夜不走。" }],
+      "choices": [
+        {
+          "id": "town_inn",
+          "text": "交三文，睡通鋪",
+          "expr": "player.money >= 3",
+          "effects": [
+            { "op": "add", "path": "player.money", "value": -3 },
+            { "op": "add", "path": "player.hp", "value": 8 },
+            { "op": "journal", "text": "在青石鎮的通鋪睡了一夜。旁邊的人打呼，像拉風箱。" }
+          ],
+          "next": "evt_town_morning"
+        },
+        {
+          "id": "town_market",
+          "text": "不睡，去夜市走一圈",
+          "next": "evt_town_market"
+        },
+        {
+          "id": "town_cart",
+          "text": "靠著車睡",
+          "effects": [
+            { "op": "add", "path": "player.hp", "value": 2 },
+            { "op": "journal", "text": "靠著車睡了一夜。半夜醒過兩次，兩次都聽見遠處有人說話。" }
+          ],
+          "next": "evt_town_morning"
+        }
+      ]
+    },
+    "evt_town_market": {
+      "scene": "青石鎮 · 夜市",
+      "speaker": "旁白",
+      "lines": [
+        "夜市很短，就一條街。賣燈的、賣湯餅的、賣舊鐵器的。",
+        "有個老頭攤上擺著一塊石頭，灰底，裡頭一線白。",
+        "「河灘撿的。」他說，「你要，五文。」"
+      ],
+      "choices": [
+        {
+          "id": "town_buy_stone",
+          "text": "買下它",
+          "expr": "player.money >= 5",
+          "effects": [
+            { "op": "add", "path": "player.money", "value": -5 },
+            { "op": "set", "path": "flags.bought_stone", "value": true },
+            { "op": "add", "path": "player.insight", "value": 2 },
+            { "op": "journal", "text": "在青石鎮夜市買了一塊石頭。灰底，裡頭一線白，和河灘那塊像，又不完全像。" }
+          ],
+          "next": "evt_town_morning"
+        },
+        {
+          "id": "town_pass_stone",
+          "text": "走開",
+          "effects": [
+            { "op": "add", "path": "player.insight", "value": 1 },
+            { "op": "journal", "text": "看了那塊石頭很久，走開了。北路的規矩：路上不撿東西。" }
+          ],
+          "next": "evt_town_morning"
+        }
+      ]
+    },
+    "evt_town_morning": {
+      "scene": "青石鎮 · 清晨",
+      "speaker": "旁白",
+      "lines": [
+        "天亮得很慢。伙計在掃院子，掃帚一下一下。",
+        "領頭的喊人。你把繩子繫緊，跟著車走出去。",
+        "回到村口，日頭已經偏西。"
+      ],
+      "onEnter": [
+        { "op": "dayskip", "value": 1, "text": "在青石鎮過了一夜，第二日才回村。" },
+        { "op": "add", "path": "player.hp", "value": -2 },
+        { "op": "set", "path": "flags.town_night", "value": true },
+        { "op": "journal", "text": "在青石鎮過了一夜。回村的路上多走了半日。" }
+      ],
+      "next": null
     }
   }
 }
+
 
 
 

@@ -24,7 +24,7 @@ const errors = [];
 const warnings = [];
 const info = [];
 
-const ALLOWED_OPS = new Set(['set', 'add', 'mul', 'clamp', 'journal', 'log', 'realm', 'if', 'roll', 'once']);
+const ALLOWED_OPS = new Set(['set', 'add', 'mul', 'clamp', 'journal', 'log', 'realm', 'if', 'roll', 'once', 'dayskip']);
 const initial = createInitialState();
 const nodes = dialogue.nodes || {};
 

@@ -497,6 +497,16 @@
       "expr": "season == '冬'",
       "node": "evt_first_snow",
       "journal": "今年的第一場雪。"
+    },
+    {
+      "id": "town_night",
+      "title": "青石鎮過夜",
+      "weight": 6,
+      "pool": ["escort"],
+      "once": true,
+      "expr": "flags.gelao_trips >= 1",
+      "node": "evt_town_night",
+      "journal": "青石鎮。今夜不走。"
     }
   ]
 }

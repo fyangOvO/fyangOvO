@@ -128,6 +128,12 @@ export function applyEffects(state, effects, rng) {
         logs.push(...applyEffects(state, effect.then, rng));
         break;
       }
+      case 'dayskip': {
+        const days = Math.max(0, Math.floor(Number(effect.value) || 1));
+        for (let i = 0; i < days; i += 1) advanceDay(state);
+        if (effect.text) logs.push(effect.text);
+        break;
+      }
       default:
         throw new Error('未知效果 op: ' + String(effect.op));
     }
@@ -135,12 +141,17 @@ export function applyEffects(state, effects, rng) {
   return logs;
 }
 
-/** 每日收尾：季節、年齡、血量上限保護、時間戳。 */
-export function tickDay(state) {
+/** 推進一日：季節、年齡、血量上限保護。 */
+function advanceDay(state) {
   state.day += 1;
   state.season = SEASONS[(Math.floor((state.day - 1) / 90) + 2) % 4];
   state.player.age = 16 + Math.floor((state.day - 1) / 360);
   state.player.hp = Math.max(0, Math.min(state.player.hpMax, state.player.hp));
+}
+
+/** 每日收尾：時間戳。 */
+export function tickDay(state) {
+  advanceDay(state);
   state.meta.updatedAt = Date.now();
 }
 

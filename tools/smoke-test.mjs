@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Game } from '../src/engine/game.js';
-import { testExpr, describeDay, tickDay } from '../src/engine/state.js';
+import { testExpr, describeDay, tickDay, applyEffects } from '../src/engine/state.js';
 import { SAVE_KEY, BAK_KEY } from '../src/engine/save.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -377,10 +377,19 @@ check('老葛：走滿三趟北路才點名，之後每趟多給兩文', () => {
   assert(g.state.flags.gelao_named === true, '走了 ' + guard + ' 趟北路，老葛一直沒點名');
   assert(guard >= 3, '不到三趟就被點名了，條件沒生效（' + guard + ' 趟）');
 
-  g.doActivity('escort');
-  if (g.state.mode === 'story') drain(g);
-  const log = (g.state.lastLog || []).join(' ');
-  assert(log.includes('多給了兩文'), '點名之後沒有多給兩文，log=' + log);
+  // 以銀錢差額驗（事件會覆蓋 lastLog，不能只看 log）
+  let delta = null;
+  for (let i = 0; i < 30 && delta === null; i += 1) {
+    const before = g.state.player.money;
+    g.doActivity('escort');
+    if (g.state.mode === 'story') {
+      drain(g);
+    } else {
+      delta = g.state.player.money - before;
+    }
+    g.state.player.hp = g.state.player.hpMax;
+  }
+  assert(delta === 20, '點名之後一趟應得 20 文（18+2），實際 ' + delta);
 });
 
 check('藥攤：見過掌心的傷之後，下一次趕集會被認出來', () => {
@@ -427,11 +436,19 @@ check('點名之後才會替他挨刀：只來一次、左臂廢了、往後每�
   assert(g.state.flags.gelao_wounded === true, '跑了 ' + guard + ' 趟北路也沒觸發擋刀');
   assert(g.state.flags.gelao_blocked === true, '擋刀沒有留下 gelao_blocked');
 
-  // 少給四文（要在 drain 之前讀 log）
-  g.doActivity('escort');
-  const log = (g.state.lastLog || []).join(' ');
-  if (g.state.mode === 'story') drain(g);
-  assert(log.includes('十四文'), '受傷之後沒有少給四文，log=' + log);
+  // 少給四文：以銀錢差額驗（事件會覆蓋 lastLog）
+  let delta = null;
+  for (let i = 0; i < 30 && delta === null; i += 1) {
+    const before = g.state.player.money;
+    g.doActivity('escort');
+    if (g.state.mode === 'story') {
+      drain(g);
+    } else {
+      delta = g.state.player.money - before;
+    }
+    g.state.player.hp = g.state.player.hpMax;
+  }
+  assert(delta === 14, '受傷之後一趟應得 14 文，實際 ' + delta);
 
   // 冊子換人
   let guard2 = 0;
@@ -609,6 +626,54 @@ check('體魄 ≥ 6 且持殘卷，打坐時才會浮出「勿視」', () => {
   }
   assert(g.state.flags.scroll_second === true, '打坐 ' + guard + ' 夜也沒浮出字');
   assert(g.state.player.hpMax === hpMaxBefore + 5, '沒有加上 5 點氣血上限，實際 ' + g.state.player.hpMax);
+});
+
+console.log('\n[13] 青石鎮過夜');
+check('dayskip 會把天數與季節一起推過去', () => {
+  const g = makeGame(memoryStorage(), 9999);
+  g.state.day = 89;
+  g.state.season = '秋';
+  applyEffects(g.state, [{ op: 'dayskip', value: 3 }], g.rng);
+  assert(g.state.day === 92, 'dayskip 3 之後應為第 92 日，實際 ' + g.state.day);
+  assert(g.state.season === '冬', '跨過第 91 日卻沒有入冬，實際 ' + g.state.season);
+});
+
+check('北路走過一趟之後，才有青石鎮過夜；過一夜算兩日', () => {
+  const evt = events.events.find((e) => e.id === 'town_night');
+  assert(evt, '找不到 town_night 事件');
+
+  const g = makeGame(memoryStorage(), 12321);
+  drain(g);
+  assert(testExpr(evt.expr, g.state, g.rng) === false, '沒走過北路就有過夜事件');
+  g.state.flags.joined_escort = true;
+  g.state.flags.north_unlocked = true;
+  g.state.flags.gelao_trips = 0;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+
+  let guard = 0;
+  let nights = 0;
+  while (!g.state.flags.town_night && guard < 60) {
+    const dayBefore = g.state.day;
+    g.doActivity('escort');
+    if (g.state.mode === 'story') drain(g);
+    if (g.state.flags.town_night && nights === 0) {
+      nights = g.state.day - dayBefore;
+    }
+    g.state.player.hp = g.state.player.hpMax;
+    guard += 1;
+  }
+  assert(g.state.flags.town_night === true, '跑了 ' + guard + ' 趟北路也沒在青石鎮過夜');
+  assert(nights === 2, '過夜那一趟只推進了 ' + nights + ' 日，應為 2');
+
+  // 一次性
+  for (let i = 0; i < 30; i += 1) {
+    g.doActivity('escort');
+    if (g.state.mode === 'story') drain(g);
+    g.state.player.hp = g.state.player.hpMax;
+  }
+  const repeats = g.state.journal.filter((j) => j.text.includes('在青石鎮過了一夜')).length;
+  assert(repeats === 1, '青石鎮過夜被重複寫入 ' + repeats + ' 次');
 });
 
 const total = passed + failures.length;console.log(`\n${'─'.repeat(46)}`);
