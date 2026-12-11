@@ -86,7 +86,15 @@
       "hint": "什麼也不做",
       "effects": [
         { "op": "add", "path": "player.hp", "value": 10 },
-        { "op": "log", "text": "睡到日上三竿。" }
+        {
+          "op": "if",
+          "expr": "season == '冬' && flags.has_rice == true",
+          "then": [
+            { "op": "add", "path": "player.hp", "value": 4 },
+            { "op": "log", "text": "灶上有米，睡得沉。醒來時天已經黑了一次。" }
+          ],
+          "else": [{ "op": "log", "text": "睡到日上三竿。" }]
+        }
       ],
       "journal": "歇了一日，什麼也沒做。",
       "eventChance": 0.2
@@ -220,6 +228,32 @@
         { "op": "log", "text": "走了一趟縣城，兩文腳錢。" }
       ],
       "journal": "帶著殘卷去縣城問印。"
+    },
+    {
+      "id": "town_first",
+      "label": "走一趟青石鎮",
+      "hint": "往北四十里，白天去看",
+      "expr": "flags.town_day != true",
+      "node": "town_1",
+      "effects": [
+        { "op": "add", "path": "player.hp", "value": -4 },
+        { "op": "add", "path": "player.money", "value": -2 },
+        { "op": "log", "text": "走了四十里，到青石鎮。" }
+      ],
+      "journal": "走了一趟青石鎮。"
+    },
+    {
+      "id": "town_go",
+      "label": "再去青石鎮",
+      "hint": "四十里，一條街，三處去處",
+      "expr": "flags.town_day == true",
+      "node": "town_hub",
+      "effects": [
+        { "op": "add", "path": "player.hp", "value": -4 },
+        { "op": "add", "path": "player.money", "value": -2 },
+        { "op": "log", "text": "走到青石鎮，腳底又起泡。" }
+      ],
+      "journal": "又去了一趟青石鎮。"
     }
   ],
   "events": [

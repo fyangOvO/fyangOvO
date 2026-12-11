@@ -1002,6 +1002,140 @@ check('紙上的日子：冬季會來點名，不去掉聲望', () => {
   assert(g.state.player.fame - fameBefore === -2, '不去應扣 2 聲望，實際 ' + (g.state.player.fame - fameBefore));
 });
 
+console.log('\n[18] 青石鎮白天');
+check('第一次走青石鎮會記下 town_day，之後改用「再去青石鎮」', () => {
+  const g = makeGame(memoryStorage(), 20261);
+  drain(g);
+  const first = g.activityList().find((a) => a.id === 'town_first');
+  const again = g.activityList().find((a) => a.id === 'town_go');
+  assert(first.enabled === true, '新檔不能去青石鎮');
+  assert(again.enabled === false, '沒去過就能「再去」');
+
+  const money = g.state.player.money = 20;
+  g.doActivity('town_first');
+  const view = g.view();
+  assert(view.scene.includes('青石鎮'), '沒有進到青石鎮的節點，scene=' + view.scene);
+  assert(view.choices.length === 4, '第一天該有四處去處，實際 ' + view.choices.length);
+  assert(g.state.player.money === money - 2, '車腳錢沒有扣兩文');
+
+  const rice = view.choices.find((c) => c.id === 'town_rice_go');
+  g.choose(rice.id);
+  assert(g.view().scene.includes('米行'), '沒有進米行');
+  drain(g);
+  assert(g.state.flags.town_day === true, '走完沒有記下 town_day');
+  assert(g.activityList().find((a) => a.id === 'town_first').enabled === false, '去過之後「走一趟」還在');
+  assert(g.activityList().find((a) => a.id === 'town_go').enabled === true, '去過之後不能「再去」');
+});
+
+check('再去青石鎮：街上可以挑米行／藥鋪／鏢局分號，一次走一處', () => {
+  const g = makeGame(memoryStorage(), 30313);
+  drain(g);
+  g.state.flags.town_day = true;
+  g.state.player.money = 50;
+  g.doActivity('town_go');
+  const hub = g.view();
+  const ids = hub.choices.map((c) => c.id);
+  ['hub_rice', 'hub_med', 'hub_post'].forEach((id) => {
+    assert(ids.includes(id), '街口少了 ' + id);
+  });
+
+  g.choose('hub_med');
+  assert(g.view().scene.includes('藥鋪'), '沒有進藥鋪');
+  const buy = g.view().choices.find((c) => c.id === 'med_buy');
+  assert(buy, '藥鋪沒有抓藥的選項');
+  g.choose('med_buy');
+  assert(g.state.flags.has_medicine === true, '抓藥沒有留下 has_medicine');
+  drain(g);
+  assert(g.state.mode === 'free', '逛完一處沒有回到日常');
+});
+
+check('鏢局分號問北路，留下 post_known', () => {
+  const g = makeGame(memoryStorage(), 40417);
+  drain(g);
+  g.state.flags.town_day = true;
+  g.doActivity('town_go');
+  g.choose('hub_post');
+  const ask = g.view().choices.find((c) => c.id === 'post_ask');
+  assert(ask, '鏢局分號沒有問北路的選項');
+  g.choose('post_ask');
+  drain(g);
+  assert(g.state.flags.post_known === true, '沒有留下 post_known');
+});
+
+check('藥鋪瞎子：第二次搭脈只收三文，且記得你', () => {
+  const g = makeGame(memoryStorage(), 51023);
+  drain(g);
+  g.state.flags.town_day = true;
+  g.state.player.money = 50;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 500;
+
+  g.doActivity('town_go');
+  g.choose('hub_med');
+  const first = g.view().choices.find((c) => c.id === 'med_ask');
+  assert(first, '第一次問病沒有選項');
+  g.choose('med_ask');
+  drain(g);
+  assert(g.state.flags.med_met === true, '第一次問病沒有留下 med_met');
+
+  g.state.flags.town_day = true;
+  g.doActivity('town_go');
+  g.choose('hub_med');
+  const again = g.view().choices.find((c) => c.id === 'med_ask_again');
+  assert(again, '第二次沒有「再讓他搭一次脈」');
+  const money = g.state.player.money;
+  g.choose('med_ask_again');
+  drain(g);
+  assert(money - g.state.player.money === 3, '第二次問病沒有只收三文');
+});
+
+check('米行的米：買了之後冬天歇一日多回四點氣血', () => {
+  const g = makeGame(memoryStorage(), 62031);
+  drain(g);
+  g.state.flags.town_day = true;
+  g.state.player.money = 50;
+  g.doActivity('town_go');
+  g.choose('hub_rice');
+  g.choose('rice_buy');
+  drain(g);
+  assert(g.state.flags.has_rice === true, '買米沒有留下 has_rice');
+
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 500;
+  g.state.season = '冬';
+  g.state.day = 100;
+  const before = g.state.player.hp;
+  g.doActivity('rest');
+  const gain = g.state.player.hp - before;
+  assert(gain >= 14, '冬天有米只回了 ' + gain + ' 點，應為 14');
+
+  const g2 = makeGame(memoryStorage(), 73042);
+  drain(g2);
+  g2.state.player.hpMax = 999999;
+  g2.state.player.hp = 500;
+  g2.state.season = '冬';
+  g2.state.day = 100;
+  const before2 = g2.state.player.hp;
+  g2.doActivity('rest');
+  assert(g2.state.player.hp - before2 === 10, '沒有米卻回了 ' + (g2.state.player.hp - before2) + ' 點');
+});
+
+check('牆上的告示：讀完留下 notice_read，與「書名畫押」互相照應', () => {
+  const g = makeGame(memoryStorage(), 84053);
+  drain(g);
+  g.state.flags.town_day = true;
+  g.doActivity('town_go');
+  const hub = g.view();
+  assert(hub.choices.some((c) => c.id === 'hub_notice'), '街上沒有看告示的選項');
+  g.choose('hub_notice');
+  const read = g.view().choices.find((c) => c.id === 'notice_read');
+  assert(read, '告示沒有看完小字的選項');
+  g.choose('notice_read');
+  drain(g);
+  assert(g.state.flags.notice_read === true, '讀完沒有留下 notice_read');
+  assert(g.state.journal.some((j) => j.text.includes('書名畫押')), '沒有留下告示那行小字');
+});
+
 const total = passed + failures.length;console.log(`\n${'─'.repeat(46)}`);
 console.log(`冒煙測試：${passed}/${total} 通過`);
 if (failures.length) {

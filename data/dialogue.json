@@ -1812,9 +1812,182 @@
           ]
         }
       ]
+    },
+
+    "town_1": {
+      "scene": "青石鎮 · 日",
+      "speaker": "旁白",
+      "lines": [
+        "往北四十里，走到日中。白天看，這鎮比夜裡大得多。",
+        "一條街從東到西。米行的幌子最高，藥鋪的門板只開了一半，街尾有一扇黑門，門上釘著一塊木牌：鏢局分號。",
+        "路上有人挑擔，有人牽驢。沒人看我。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.town_day", "value": true },
+        { "op": "journal", "text": "白天走了一趟青石鎮。一條街從東到西，米行、藥鋪、鏢局分號。" }
+      ],
+      "choices": [
+        { "id": "town_rice_go", "text": "進米行", "next": "town_rice" },
+        { "id": "town_med_go", "text": "去藥鋪", "next": "town_med" },
+        { "id": "town_post_go", "text": "看那扇黑門", "next": "town_post" },
+        { "id": "town_notice_go", "text": "看牆上的告示", "next": "town_notice" }
+      ]
+    },
+    "town_hub": {
+      "scene": "青石鎮 · 街上",
+      "speaker": "旁白",
+      "lines": [
+        "街上人來人往，日頭已經偏了。",
+        "四十里路，只夠走一處。"
+      ],
+      "choices": [
+        { "id": "hub_rice", "text": "去米行", "next": "town_rice" },
+        { "id": "hub_med", "text": "去藥鋪", "next": "town_med" },
+        { "id": "hub_post", "text": "去鏢局分號", "next": "town_post" },
+        { "id": "hub_notice", "text": "看牆上的告示", "next": "town_notice" }
+      ]
+    },
+    "town_rice": {
+      "scene": "青石鎮 · 米行",
+      "speaker": "旁白",
+      "lines": [
+        "米行的櫃台高過人頭。伙計把斗往上一提，米倒進袋裡，聲音很乾。",
+        "牆上掛著一塊木牌，寫著今年的米價，比村裡貴兩文。",
+        "「新米？」伙計問。我搖搖頭。他就把袋口繫上了。"
+      ],
+      "choices": [
+        {
+          "id": "rice_buy",
+          "text": "買一升",
+          "expr": "player.money >= 4",
+          "effects": [
+            { "op": "add", "path": "player.money", "value": -4 },
+            { "op": "add", "path": "player.hp", "value": 3 },
+            { "op": "set", "path": "flags.has_rice", "value": true },
+            { "op": "journal", "text": "在青石鎮買了一升米。新米，貴兩文，扛回村夠吃幾天。" }
+          ],
+          "next": null
+        },
+        {
+          "id": "rice_look",
+          "text": "只是看看",
+          "effects": [{ "op": "add", "path": "player.insight", "value": 1 }],
+          "next": null
+        }
+      ]
+    },
+    "town_med": {
+      "scene": "青石鎮 · 藥鋪",
+      "speaker": "旁白",
+      "lines": [
+        "藥鋪的門板只開了一半，裡頭很暗，一股陳皮味。",
+        "櫃後坐著一個瞎子，聽見腳步就抬頭，正好對著我。",
+        "「抓藥？還是問病？」"
+      ],
+      "choices": [
+        {
+          "id": "med_ask",
+          "text": "問病",
+          "expr": "flags.med_met != true && player.money >= 5",
+          "effects": [
+            { "op": "add", "path": "player.money", "value": -5 },
+            { "op": "add", "path": "player.hp", "value": 8 },
+            { "op": "add", "path": "player.insight", "value": 1 },
+            { "op": "set", "path": "flags.med_met", "value": true },
+            { "op": "journal", "text": "藥鋪的瞎子搭了脈，說：「你這是累的，不是病。」收了五文，給了兩包草根。" }
+          ],
+          "next": null
+        },
+        {
+          "id": "med_ask_again",
+          "text": "再讓他搭一次脈",
+          "expr": "flags.med_met == true && player.money >= 3",
+          "effects": [
+            { "op": "add", "path": "player.money", "value": -3 },
+            { "op": "add", "path": "player.hp", "value": 9 },
+            { "op": "add", "path": "player.insight", "value": 1 },
+            { "op": "set", "path": "flags.med_recall", "value": true },
+            { "op": "journal", "text": "瞎子一搭手就說：「還是你。還是累的。」這次只收三文。" }
+          ],
+          "next": null
+        },
+        {
+          "id": "med_buy",
+          "text": "抓一包傷藥",
+          "expr": "player.money >= 8",
+          "effects": [
+            { "op": "add", "path": "player.money", "value": -8 },
+            { "op": "set", "path": "flags.has_medicine", "value": true },
+            { "op": "journal", "text": "在青石鎮的藥鋪抓了一包傷藥。瞎子把紙包壓得很方。" }
+          ],
+          "next": null
+        },
+        {
+          "id": "med_leave",
+          "text": "退出來",
+          "effects": [{ "op": "add", "path": "player.insight", "value": 1 }],
+          "next": null
+        }
+      ]
+    },
+    "town_post": {
+      "scene": "青石鎮 · 鏢局分號",
+      "speaker": "旁白",
+      "lines": [
+        "黑門關著，門環上有一層灰。木牌是舊的，字被雨打得只剩一半。",
+        "旁邊的小門開著，裡頭有人磨刀。",
+        "我站在門口，磨刀的聲音停了一下，又響起來。"
+      ],
+      "choices": [
+        {
+          "id": "post_ask",
+          "text": "問北路還缺不缺人",
+          "effects": [
+            { "op": "set", "path": "flags.post_known", "value": true },
+            { "op": "add", "path": "player.fame", "value": 1 },
+            { "op": "journal", "text": "鏢局分號的人說北路缺人，十五應鏢，命是自己的。" }
+          ],
+          "next": null
+        },
+        {
+          "id": "post_leave",
+          "text": "走開",
+          "effects": [{ "op": "add", "path": "player.insight", "value": 1 }],
+          "next": null
+        }
+      ]
+    },
+    "town_notice": {
+      "scene": "青石鎮 · 牆下",
+      "speaker": "旁白",
+      "lines": [
+        "牆上貼著一張紙，邊角被風吹起來又貼回去。",
+        "上面寫著募夫，底下蓋著一枚方印。字我認得一半：井、夫、日、給。",
+        "最底下有一行小字，比別的都細：「自願者，書名畫押。」"
+      ],
+      "choices": [
+        {
+          "id": "notice_read",
+          "text": "湊近，把那行小字看完",
+          "effects": [
+            { "op": "set", "path": "flags.notice_read", "value": true },
+            { "op": "add", "path": "player.insight", "value": 2 },
+            { "op": "journal", "text": "青石鎮的牆上貼著募夫告示。最底下有一行小字：自願者，書名畫押。" }
+          ],
+          "next": null
+        },
+        {
+          "id": "notice_pass",
+          "text": "不看了，走開",
+          "effects": [{ "op": "add", "path": "player.insight", "value": 1 }],
+          "next": null
+        }
+      ]
     }
   }
 }
+
+
 
 
 
