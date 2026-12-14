@@ -2138,6 +2138,12 @@
           "next": "bt_xindong_1"
         },
         {
+          "id": "break_lingji",
+          "text": "往裡沉，不看那些光",
+          "expr": "player.exp >= 1500 && player.insight >= 30 && player.realm == '心动' && flags.eyes_hold == true",
+          "next": "bt_lingji_1"
+        },
+        {
           "id": "break_wait",
           "text": "先不進，回去再坐些日子",
           "next": null
@@ -2495,6 +2501,306 @@
       "onEnter": [
         { "op": "set", "path": "flags.xindong_done", "value": true },
         { "op": "journal", "text": "心动。玄靜說：看不看得住，是你的事。" }
+      ],
+      "next": null
+    },
+
+    "eyes_light_1": {
+      "scene": "觀中 · 井邊",
+      "speaker": "旁白",
+      "lines": [
+        "阿礫蹲在井邊洗臉，後頸上有一線極淡的光，從肩往上，細得像頭髮。",
+        "你以為是日頭照的。可云遮了一陣，那線還在。",
+        "他抹了把臉站起來，光跟著動，然後又淡下去，混進皮肉裡。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.eyes_light", "value": true },
+        { "op": "add", "path": "player.insight", "value": 1 },
+        { "op": "journal", "text": "在井邊看見阿礫後頸有一線很淡的光，雲遮了也在。" }
+      ],
+      "choices": [
+        { "id": "light_ask", "text": "去問玄靜那是什麼", "next": "eyes_light_2" },
+        { "id": "light_silent", "text": "不提，幫他把水桶提上去", "next": null }
+      ]
+    },
+
+    "eyes_light_2": {
+      "scene": "觀中 · 窗下",
+      "speaker": "玄靜",
+      "lines": [
+        "「那是他的氣。」玄靜頭也沒抬，「每個活人身上都有一點，只是從前你看不見。」",
+        "「看見了也別盯著。盯著看，看的是你自己。」"
+      ],
+      "next": null
+    },
+
+    "eyes_sick_1": {
+      "scene": "山下 · 陳家門口",
+      "speaker": "旁白",
+      "lines": [
+        "陳家的女人出來接水，咳了兩聲。你看見她胸口有一團灰，浮著，不落。",
+        "她笑著問你山上的道長還好不好。你答了好。",
+        "回去的路上那團灰一直沒散。你不懂醫，也不知道該說什麼。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.eyes_sick", "value": true },
+        { "op": "journal", "text": "看見陳家女人胸口有一團灰，浮著不落。" }
+      ],
+      "choices": [
+        { "id": "sick_tell", "text": "回頭說一句：夜裡把窗關上", "next": "eyes_sick_2" },
+        { "id": "sick_hold", "text": "什麼也不說，上山", "next": null }
+      ]
+    },
+
+    "eyes_sick_2": {
+      "scene": "山下 · 陳家門口",
+      "speaker": "旁白",
+      "lines": [
+        "她愣了一下，說好。",
+        "過了些日子再下山，她說夜裡關了窗，咳得少了。塞給你三個雞蛋。",
+        "你握著雞蛋，想起那團灰還在不在——你沒敢再看。"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.fame", "value": 1 },
+        { "op": "journal", "text": "讓陳家女人夜裡關窗。她咳得少了，塞了三個雞蛋。" }
+      ],
+      "next": null
+    },
+
+    "eyes_hold_1": {
+      "scene": "觀中 · 夜",
+      "speaker": "旁白",
+      "lines": [
+        "半夜起來上廁所，看見玄靜一個人站在院裡，背著手，看那株老梅。",
+        "他身上沒有光。一點都沒有。",
+        "你站了很久，他也站了很久。風把銅鈴吹得響了一下。"
+      ],
+      "choices": [
+        { "id": "hold_silent", "text": "什麼也不說，回屋", "next": "eyes_hold_2" },
+        { "id": "hold_ask", "text": "走過去問：你身上的光呢", "next": "eyes_hold_ask" }
+      ]
+    },
+
+    "eyes_hold_2": {
+      "scene": "觀中 · 夜",
+      "speaker": "旁白",
+      "lines": [
+        "你回屋躺下，眼睛睜著。",
+        "有些看見，說出來就散了；有些看見，本來就不是給人說的。",
+        "第二天他照舊掃階，什麼也沒發生。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.eyes_hold", "value": true },
+        { "op": "journal", "text": "夜裡看見玄靜身上一點光都沒有，我什麼也沒說。" }
+      ],
+      "next": null
+    },
+
+    "eyes_hold_ask": {
+      "scene": "觀中 · 夜",
+      "speaker": "玄靜",
+      "lines": [
+        "他沒回頭，過了一會兒才說：「用完了。」",
+        "「從前也有。用的時候不覺得，用完才知道。」",
+        "他抬手把銅鈴按住，讓它別響。「睡去吧。」"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.insight", "value": 1 },
+        { "op": "journal", "text": "問玄靜身上的光。他說：用完了。" }
+      ],
+      "next": null
+    },
+
+    "bt_lingji_1": {
+      "scene": "空屋 · 深夜",
+      "speaker": "旁白",
+      "lines": [
+        "玄靜把鑰匙給你，這次多站了一會兒。「灵寂不是往上走，是往下沉。」",
+        "「你看見的那些光，得先學會不看。」",
+        "門關上。黑裡沒有光，連自己手背上的都沒有。你坐下去，往裡沉。"
+      ],
+      "onEnter": [
+        {
+          "op": "roll",
+          "p": 0.55,
+          "then": [
+            { "op": "realm", "value": "灵寂", "journal": "沉了一夜，把看見的放下，踏入灵寂。" },
+            { "op": "add", "path": "player.hpMax", "value": 120 },
+            { "op": "add", "path": "player.insight", "value": 6 },
+            { "op": "add", "path": "player.body", "value": 6 },
+            { "op": "log", "text": "你再睜眼，屋裡沒有光。你自己身上也沒有。" },
+            { "op": "set", "path": "flags.realm_lingji", "value": true }
+          ],
+          "else": [
+            { "op": "add", "path": "player.hp", "value": -30 },
+            { "op": "log", "text": "沉到一半，你看見自己的手在發光，忍不住去追，氣息一下就散了。" }
+          ]
+        }
+      ],
+      "next": "bt_lingji_2"
+    },
+
+    "bt_lingji_2": {
+      "scene": "觀中 · 天亮",
+      "speaker": "旁白",
+      "lines": [
+        "天亮時你推門，院子裡沒有人。",
+        "竈房的水缸是滿的，柴也劈好了，碼得比平常整齊。",
+        "窗台上放著那串鑰匙，和一句寫在紙上的話：「我下山一趟。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.lingji_done", "value": true },
+        { "op": "journal", "text": "灵寂。玄靜下山了，窗台上留著鑰匙和一句話。" }
+      ],
+      "next": null
+    },
+
+    "plague_1": {
+      "scene": "青溪村 · 巷口",
+      "speaker": "旁白",
+      "lines": [
+        "入秋以後，阿婆的咳聲一夜比一夜長。",
+        "先是她一家。第四天，對門的娃也開始咳，咳得臉通紅。",
+        "村正站在巷口，拿一塊濕布蒙著嘴。有人問他這病傳不傳，他沒答。"
+      ],
+      "onEnter": [
+        { "op": "copy", "to": "flags.plague_day", "from": "day" },
+        { "op": "journal", "text": "村裡起了熱病，先是阿婆，後來是對門的娃。" }
+      ],
+      "choices": [
+        { "id": "plague_up", "text": "上山去問玄靜", "next": "plague_master" },
+        { "id": "plague_town", "text": "去青石鎮抓藥", "next": "plague_town" },
+        { "id": "plague_wait", "text": "先回家，等兩天看看", "next": "plague_wait" }
+      ]
+    },
+
+    "plague_master": {
+      "scene": "半山觀 · 院",
+      "speaker": "旁白",
+      "lines": [
+        "玄靜在院裡曬藥，一排竹匾，從階下擺到牆根。",
+        "「熱病。」他沒回頭，「水不乾淨，或者人太密。哪一樣都治不完。」",
+        "「藥我這兒有。缺一味井鹽，粗的，帶苦味的那種。」他把一張方子壓在窗台上，「東邊四十里有鹽井。三日之內拿回來，我替你煎。」"
+      ],
+      "choices": [
+        { "id": "plague_go_salt", "text": "去鹽井", "next": "plague_salt" },
+        { "id": "plague_go_town", "text": "還是去鎮上買現成的", "next": "plague_town" },
+        { "id": "plague_quit", "text": "說自己不去了", "next": "plague_late" }
+      ]
+    },
+
+    "plague_salt": {
+      "scene": "鹽井 · 井口",
+      "speaker": "旁白",
+      "lines": [
+        "井上的人聽完，從灶邊抓了一把粗鹽，拿荷葉包了。",
+        "「不要錢。」他把荷葉往你手裡一塞，又收回去，「你替我絞一日繩。」",
+        "井口的木架吱吱響。下面很黑，看不見底。"
+      ],
+      "choices": [
+        {
+          "id": "plague_salt_work",
+          "text": "絞一日繩，把鹽換回來",
+          "effects": [
+            { "op": "add", "path": "player.hp", "value": -8 },
+            { "op": "journal", "text": "在鹽井絞了一日繩，換回一包粗鹽。手心磨破了。" }
+          ],
+          "next": "plague_cure"
+        },
+        {
+          "id": "plague_salt_pay",
+          "text": "給五文，不絞",
+          "expr": "player.money >= 5",
+          "effects": [
+            { "op": "add", "path": "player.money", "value": -5 },
+            { "op": "journal", "text": "花五文買了一包井鹽。井上的人說：你倒是省力。" }
+          ],
+          "next": "plague_cure"
+        },
+        { "id": "plague_salt_leave", "text": "空手回去", "next": "plague_late" }
+      ]
+    },
+
+    "plague_town": {
+      "scene": "青石鎮 · 藥鋪",
+      "speaker": "旁白",
+      "lines": [
+        "瞎子的手在櫃面上摸到你的袖子，停了一下。",
+        "「熱病。」你說。他點頭，從櫃底摸出一包東西，手指在紙包上按了三下。",
+        "「附子、甘草、井鹽。藥是死的，人是活的。」"
+      ],
+      "choices": [
+        {
+          "id": "plague_town_pay",
+          "text": "付十二文",
+          "expr": "player.money >= 12",
+          "effects": [
+            { "op": "add", "path": "player.money", "value": -12 },
+            { "op": "journal", "text": "在青石鎮抓了十二文的藥。瞎子沒多要一文。" }
+          ],
+          "next": "plague_cure"
+        },
+        {
+          "id": "plague_town_owe",
+          "text": "錢不夠，先欠著",
+          "expr": "player.money < 12",
+          "effects": [
+            { "op": "set", "path": "flags.owed_med", "value": true },
+            { "op": "journal", "text": "欠了藥鋪十二文。瞎子說：記著就行，我記性不好，賬記得清。" }
+          ],
+          "next": "plague_cure"
+        },
+        { "id": "plague_town_leave", "text": "把藥放回去，走", "next": "plague_late" }
+      ]
+    },
+
+    "plague_cure": {
+      "scene": "青溪村 · 灶房",
+      "speaker": "旁白",
+      "lines": [
+        "藥在鍋裡滾，苦味從灶房一直漫到巷口。",
+        "阿婆喝第一碗的時候皺著臉，說比命還苦。第三日，她能坐起來罵人了。",
+        "對門的娃跑出來，臉上還有幾點麻子。他娘在後頭喊他，聲音是活的。"
+      ],
+      "onEnter": [
+        { "op": "dayskip", "value": 2 },
+        { "op": "set", "path": "flags.plague_saved", "value": true },
+        { "op": "set", "path": "flags.plague_done", "value": true },
+        { "op": "add", "path": "player.fame", "value": 4 },
+        { "op": "add", "path": "player.hpMax", "value": 3 },
+        { "op": "journal", "text": "熱病退了。阿婆塞給我一雙布鞋，鞋底納得很厚。" }
+      ],
+      "next": null
+    },
+
+    "plague_wait": {
+      "scene": "青溪村 · 夜",
+      "speaker": "旁白",
+      "lines": [
+        "第二天，咳聲從三戶變成七戶。",
+        "第三天，巷口掛起一塊白布。那是給外人看的，意思是別進來。",
+        "你家門檻上也撒了灰。"
+      ],
+      "onEnter": [{ "op": "dayskip", "value": 1 }],
+      "choices": [
+        { "id": "plague_wait_go", "text": "現在上山", "next": "plague_master" },
+        { "id": "plague_wait_stop", "text": "算了", "next": "plague_late" }
+      ]
+    },
+
+    "plague_late": {
+      "scene": "青溪村 · 阿婆門口",
+      "speaker": "旁白",
+      "lines": [
+        "阿婆是第五日走的。走的時候沒出聲。",
+        "門上貼了一張白紙，字是村正寫的，寫得很醜：此戶已故。",
+        "對門的娃活了下來。你經過他家的時候，他正蹲在門口玩石子。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.granny_dead", "value": true },
+        { "op": "set", "path": "flags.plague_done", "value": true },
+        { "op": "add", "path": "player.insight", "value": 5 },
+        { "op": "journal", "text": "阿婆走了。她門口那張白紙，我記得字是怎麼寫的。" }
       ],
       "next": null
     }

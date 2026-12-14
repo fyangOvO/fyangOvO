@@ -276,7 +276,9 @@ check('連跑 120 日不炸、數值不越界、見聞持續累積', () => {
     assert(g.state.mode === 'free', '日常推進卡在對話裡');
   }
 
-  assert(g.state.day === startDay + 120, `日期沒有正確推進: ${startDay} → ${g.state.day}`);
+  // 有些節點會用 dayskip 多走幾日（例如瘟疫那條線），所以只要求「至少推進 120 日」。
+  assert(g.state.day >= startDay + 120, `日期沒有正確推進: ${startDay} → ${g.state.day}`);
+  assert(g.state.day <= startDay + 160, `日期推進過頭: ${startDay} → ${g.state.day}`);
   assert(g.state.player.hp >= 0 && g.state.player.hp <= g.state.player.hpMax, `氣血越界: ${g.state.player.hp}/${g.state.player.hpMax}`);
   assert(Number.isFinite(g.state.player.money), '銀錢不是有限數');
   assert(g.state.journal.length > 0, '見聞是空的');
@@ -1329,7 +1331,237 @@ check('心跳之夜可破心动：氣血上限 +80，旗標與見聞齊備', () 
   assert(g.state.flags.xindong_done === true, '沒有走完心动的收束節點');
   assert(g.state.player.hpMax - hpMax0 === 80, '心动氣血上限不對：+' + (g.state.player.hpMax - hpMax0));
   assert(g.state.journal.some((j) => j.text.includes('心動') || j.text.includes('心动')), '見聞沒有記下心动');
-  assert(g.activityList().find((a) => a.id === 'sect_break').enabled === false, '心动之後還能閉關');
+  // 心动之後境界階梯還在（灵寂），但不能再破一次心动。
+  g.doActivity('sect_break');
+  const after = g.view().choices.map((c) => c.id);
+  assert(!after.includes('break_xindong'), '心动之後還能再破心动');
+  drain(g);
+});
+
+console.log('\n[21] 心动之后：眼睛看得见的东西');
+
+check('三則「看見」的事件只在心动之後出現', () => {
+  const byId = (id) => {
+    const evt = events.events.find((e) => e.id === id);
+    assert(evt, '找不到事件 ' + id);
+    return evt;
+  };
+  const g = makeGame(memoryStorage(), 20261223);
+  drain(g);
+  g.state.flags.sect_joined = true;
+  g.state.player.realm = '融合';
+  assert(testExpr(byId('eyes_light').expr, g.state, g.rng) === false, '融合就看見阿礫身上的光');
+  g.state.player.realm = '心动';
+  assert(testExpr(byId('eyes_light').expr, g.state, g.rng) === true, '心动卻看不見光');
+  g.state.flags.eyes_light = true;
+  assert(testExpr(byId('eyes_light').expr, g.state, g.rng) === false, '同一個光看兩次');
+});
+
+check('井邊那線光：問玄靜會多一句「那是他的氣」', () => {
+  const g = makeGame(memoryStorage(), 20261224);
+  drain(g);
+  g.state.flags.sect_joined = true;
+  g.state.player.realm = '心动';
+  const insight = g.state.player.insight;
+  g._enter('eyes_light_1', true);
+  assert(g.state.flags.eyes_light === true, '沒有留下 eyes_light');
+  assert(g.state.player.insight - insight === 1, '看見光沒有加悟性');
+  g.choose('light_ask');
+  assert(g.view().lines.some((l) => l.includes('那是他的氣')), '玄靜沒有那句解釋');
+  drain(g);
+  assert(g.state.journal.some((j) => j.text.includes('後頸')), '見聞沒有記下那線光');
+});
+
+check('胸口那團灰：說一句，換一聲咳少', () => {
+  const g = makeGame(memoryStorage(), 20261225);
+  drain(g);
+  g.state.flags.sect_joined = true;
+  g.state.player.realm = '心动';
+  const fame = g.state.player.fame;
+  g._enter('eyes_sick_1', true);
+  g.choose('sick_tell');
+  drain(g);
+  assert(g.state.player.fame - fame === 1, '關照一句沒有加聲望');
+  assert(g.state.journal.some((j) => j.text.includes('三個雞蛋')), '見聞沒有記下後續');
+});
+
+check('一點光都沒有：問了拿悟性，不說才留下 eyes_hold', () => {
+  const g = makeGame(memoryStorage(), 20261226);
+  drain(g);
+  g.state.flags.sect_joined = true;
+  g.state.player.realm = '心动';
+  g.state.flags.realm_xindong = true;
+
+  const insight = g.state.player.insight;
+  g._enter('eyes_hold_1', true);
+  g.choose('hold_ask');
+  drain(g);
+  assert(g.state.flags.eyes_hold !== true, '問了反而算守住');
+  assert(g.state.player.insight - insight === 1, '問玄靜沒有加悟性');
+
+  // 事件不是 once：問過之後仍會再遇上，這一次可以不說
+  const evt = events.events.find((e) => e.id === 'eyes_hold');
+  assert(testExpr(evt.expr, g.state, g.rng) === true, '問過之後就再也遇不上玄靜');
+  g._enter('eyes_hold_1', true);
+  g.choose('hold_silent');
+  drain(g);
+  assert(g.state.flags.eyes_hold === true, '什麼也沒說卻沒留下 eyes_hold');
+  assert(testExpr(evt.expr, g.state, g.rng) === false, '守住之後還在遇上');
+});
+
+check('境界越高，打坐一日漲得越多：融合 +7、心动 +8', () => {
+  const mk = (realm, seed) => {
+    const g = makeGame(memoryStorage(), seed);
+    drain(g);
+    g.state.flags.sect_joined = true;
+    g.state.player.realm = realm;
+    g.state.player.hpMax = 999999;
+    g.state.player.hp = 999999;
+    return g;
+  };
+  const fused = mk('融合', 20261227);
+  const e1 = fused.state.player.exp;
+  fused.doActivity('sect_sit');
+  if (fused.state.mode === 'story') drain(fused);
+  assert(fused.state.player.exp - e1 === 7, '融合打坐該 +7，實際 +' + (fused.state.player.exp - e1));
+
+  const heart = mk('心动', 20261228);
+  const e2 = heart.state.player.exp;
+  heart.doActivity('sect_sit');
+  if (heart.state.mode === 'story') drain(heart);
+  assert(heart.state.player.exp - e2 === 8, '心动打坐該 +8，實際 +' + (heart.state.player.exp - e2));
+});
+
+console.log('\n[22] 灵寂：真氣 1500、悟性 30、守住不看');
+
+check('灵寂三條件缺一不可', () => {
+  const g = makeGame(memoryStorage(), 20261229);
+  drain(g);
+  g.state.flags.sect_joined = true;
+  g.state.player.realm = '心动';
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+  g.state.player.exp = 1500;
+  g.state.player.insight = 30;
+  g.state.flags.eyes_hold = true;
+
+  const look = () => {
+    g.doActivity('sect_break');
+    const ids = g.view().choices.map((c) => c.id);
+    drain(g);
+    return ids;
+  };
+
+  g.state.player.exp = 1499;
+  assert(!look().includes('break_lingji'), '真氣不足就能灵寂');
+  g.state.player.exp = 1500;
+  g.state.player.insight = 29;
+  assert(!look().includes('break_lingji'), '悟性不足就能灵寂');
+  g.state.player.insight = 30;
+  g.state.flags.eyes_hold = false;
+  assert(!look().includes('break_lingji'), '沒守住不看就能灵寂');
+  g.state.flags.eyes_hold = true;
+  assert(look().includes('break_lingji'), '三條件齊了卻沒有灵寂那條路');
+});
+
+check('灵寂可破：氣血上限 +120，玄靜下山', () => {
+  const g = makeGame(memoryStorage(), 20261230);
+  drain(g);
+  g.state.flags.sect_joined = true;
+  g.state.flags.eyes_hold = true;
+  g.state.player.realm = '心动';
+  g.state.player.exp = 1500;
+  g.state.player.insight = 30;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+  const hpMax0 = g.state.player.hpMax;
+
+  assert(breakthrough(g, 'break_lingji', '灵寂', 60), '往裡沉了一夜也沒灵寂，停在 ' + g.state.player.realm);
+  assert(g.state.flags.realm_lingji === true, '沒有留下 realm_lingji');
+  assert(g.state.flags.lingji_done === true, '沒有走完灵寂的收束節點');
+  assert(g.state.player.hpMax - hpMax0 === 120, '灵寂氣血上限不對：+' + (g.state.player.hpMax - hpMax0));
+  assert(g.state.journal.some((j) => j.text.includes('下山')), '見聞沒有記下玄靜下山');
+  assert(g.activityList().find((a) => a.id === 'sect_break').enabled === false, '灵寂之後還能閉關');
+});
+
+console.log('\n[22] 熱病：會死人的那一章');
+
+check('熱病只在第 20 日之後來一次，並記下起病那日', () => {
+  const evt = events.events.find((e) => e.id === 'plague');
+  assert(evt, '找不到熱病事件');
+  assert(evt.once === true, '熱病不是一次性事件');
+  assert(evt.expr.includes('day >= 20'), '熱病沒有天數門檻');
+  assert(evt.expr.includes('plague_done'), '熱病沒有收尾旗標');
+
+  const g = makeGame(memoryStorage(), 20270101);
+  drain(g);
+  g.state.day = 25;
+  g.state.season = '冬';
+  g._enter('plague_1', true);
+  assert(g.state.flags.plague_day === 25, '沒有記下起病日：' + g.state.flags.plague_day);
+  assert(g.view().choices.length === 3, '起病節點應有三條路');
+  assert(g.state.journal.some((j) => j.text.includes('熱病')), '見聞沒有記下熱病');
+});
+
+check('熱病：上山求方 → 鹽井絞一日繩 → 三日後退病', () => {
+  const g = makeGame(memoryStorage(), 20270102);
+  drain(g);
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+  g._enter('plague_1', true);
+  const hpMax0 = g.state.player.hpMax;
+  const fame0 = g.state.player.fame;
+  const day0 = g.state.day;
+
+  g.choose('plague_up');
+  assert(g.state.nodeId === 'plague_master', '上山沒有到玄靜那裡');
+  g.choose('plague_go_salt');
+  assert(g.state.nodeId === 'plague_salt', '沒有到鹽井');
+  const hp1 = g.state.player.hp;
+  g.choose('plague_salt_work');
+  assert(g.state.nodeId === 'plague_cure', '絞完繩沒有回到村裡煎藥');
+  assert(hp1 - g.state.player.hp === 8, '絞一日繩的氣血代價不對：' + (hp1 - g.state.player.hp));
+  assert(g.state.flags.plague_saved === true, '沒有留下 plague_saved');
+  assert(g.state.flags.plague_done === true, '沒有收尾 plague_done');
+  assert(g.state.player.fame - fame0 === 4, '救人聲望不對：+' + (g.state.player.fame - fame0));
+  assert(g.state.player.hpMax - hpMax0 === 3, '布鞋沒有加上限：+' + (g.state.player.hpMax - hpMax0));
+  assert(g.state.day - day0 === 2, '煎藥三日沒有跳過兩日：+' + (g.state.day - day0));
+  assert(g.state.journal.some((j) => j.text.includes('布鞋')), '見聞沒有記下那雙布鞋');
+  g.advance();
+  assert(g.state.mode === 'free', '退病之後沒有回到日常');
+});
+
+check('熱病：錢不夠時藥鋪肯賒，欠十二文', () => {
+  const g = makeGame(memoryStorage(), 20270103);
+  drain(g);
+  g.state.player.money = 3;
+  g._enter('plague_1', true);
+  g.choose('plague_town');
+  const ids = g.view().choices.map((c) => c.id);
+  assert(!ids.includes('plague_town_pay'), '只有三文也能付十二文');
+  assert(ids.includes('plague_town_owe'), '錢不夠時沒有賒帳那條');
+  g.choose('plague_town_owe');
+  assert(g.state.flags.owed_med === true, '沒有欠下藥錢');
+  assert(g.state.player.money === 3, '賒帳不該扣錢');
+  assert(g.state.flags.plague_saved === true, '賒了藥卻沒救回人');
+});
+
+check('熱病：拖過三日，阿婆死，舊的阿婆事件不再出現', () => {
+  const g = makeGame(memoryStorage(), 20270104);
+  drain(g);
+  g.state.player.insight = 5;
+  g._enter('plague_1', true);
+  const day0 = g.state.day;
+  g.choose('plague_wait');
+  assert(g.state.day - day0 === 1, '拖一日沒有跳日');
+  g.choose('plague_wait_stop');
+  assert(g.state.nodeId === 'plague_late', '放棄之後沒有到阿婆門口');
+  assert(g.state.flags.granny_dead === true, '沒有留下 granny_dead');
+  assert(g.state.flags.plague_done === true, '放棄之後沒有收尾');
+  assert(g.state.flags.plague_saved !== true, '死了人卻記成救回來了');
+  assert(g.state.player.insight === 10, '阿婆的死沒有換成悟性：' + g.state.player.insight);
+  const granny = events.events.find((e) => e.id === 'granny');
+  assert(granny.expr && granny.expr.includes('granny_dead'), '阿婆死後，舊的阿婆事件還會再來');
 });
 
 const total = passed + failures.length;console.log(`\n${'─'.repeat(46)}`);
