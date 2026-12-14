@@ -1827,6 +1827,12 @@
         { "op": "journal", "text": "白天走了一趟青石鎮。一條街從東到西，米行、藥鋪、鏢局分號。" }
       ],
       "choices": [
+        {
+          "id": "town_debt_go",
+          "text": "去藥鋪，把欠的帳說清楚",
+          "expr": "flags.owed_med == true && flags.debt_favor_done != true",
+          "next": "debt_1"
+        },
         { "id": "town_rice_go", "text": "進米行", "next": "town_rice" },
         { "id": "town_med_go", "text": "去藥鋪", "next": "town_med" },
         { "id": "town_post_go", "text": "看那扇黑門", "next": "town_post" },
@@ -1841,6 +1847,12 @@
         "四十里路，只夠走一處。"
       ],
       "choices": [
+        {
+          "id": "hub_debt",
+          "text": "去藥鋪，把欠的帳說清楚",
+          "expr": "flags.owed_med == true && flags.debt_favor_done != true",
+          "next": "debt_1"
+        },
         { "id": "hub_rice", "text": "去米行", "next": "town_rice" },
         { "id": "hub_med", "text": "去藥鋪", "next": "town_med" },
         { "id": "hub_post", "text": "去鏢局分號", "next": "town_post" },
@@ -2889,6 +2901,148 @@
       "onEnter": [
         { "op": "add", "path": "player.insight", "value": 1 },
         { "op": "journal", "text": "有個女人背著發熱的孩子上山，我讓她下山了。" }
+      ],
+      "next": null
+    },
+
+    "debt_1": {
+      "scene": "青石鎮 · 藥鋪",
+      "speaker": "旁白",
+      "lines": [
+        "你在門外站了一會兒才進去。櫃後的人正在數錢，一枚一枚地摸。",
+        "「欠十二文的那個。」他說。你還沒開口。",
+        "「錢不用還了。」他把錢串放下，「你替我送一樣東西。」"
+      ],
+      "choices": [
+        { "id": "debt_ask", "text": "問他要送什麼", "next": "debt_2" },
+        {
+          "id": "debt_pay",
+          "text": "還是把十二文還了",
+          "expr": "player.money >= 12",
+          "effects": [
+            { "op": "add", "path": "player.money", "value": -12 },
+            { "op": "set", "path": "flags.owed_med", "value": false },
+            { "op": "set", "path": "flags.debt_paid", "value": true },
+            { "op": "set", "path": "flags.debt_favor_done", "value": true },
+            { "op": "add", "path": "player.fame", "value": 1 },
+            { "op": "journal", "text": "把藥鋪的十二文還了。瞎子把錢收進抽屜，沒說別的。" }
+          ],
+          "next": null
+        },
+        { "id": "debt_leave", "text": "說自己沒空", "next": "debt_refuse" }
+      ]
+    },
+
+    "debt_2": {
+      "scene": "青石鎮 · 藥鋪",
+      "speaker": "旁白",
+      "lines": [
+        "他彎下腰，從櫃底摸出一個小陶罐，封口糊著黃泥，外面纏了三道麻繩。",
+        "「送上半山觀，交給姓玄的。」他把罐子推過來，「路上不要打開。」",
+        "罐子不重。搖一搖，裡面有東西在響，很細。"
+      ],
+      "choices": [
+        { "id": "debt_take", "text": "接過來", "next": "debt_hill" },
+        { "id": "debt_what", "text": "問裡面是什麼", "next": "debt_3" },
+        { "id": "debt_no", "text": "說這個忙幫不了", "next": "debt_refuse" }
+      ]
+    },
+
+    "debt_3": {
+      "scene": "青石鎮 · 藥鋪",
+      "speaker": "旁白",
+      "lines": [
+        "「你不必知道。」他把手收回去，壓在罐口上。",
+        "「知道了，就得替我送第二次。」",
+        "他說這話的時候沒有笑。"
+      ],
+      "choices": [
+        { "id": "debt_take2", "text": "接過來，不問了", "next": "debt_hill" },
+        { "id": "debt_no2", "text": "還是不送", "next": "debt_refuse" }
+      ]
+    },
+
+    "debt_hill": {
+      "scene": "半山觀 · 院",
+      "speaker": "旁白",
+      "lines": [
+        "玄靜看見那個罐子，正在倒藥的手停在半空。",
+        "「他還是送來了。」他接過去，沒有打開，放在窗台上，跟那七包藥並排。",
+        "「他從前在井上。」玄靜說，「替我受過一次。」"
+      ],
+      "choices": [
+        { "id": "debt_ask_past", "text": "問受過什麼", "next": "debt_hill_2" },
+        { "id": "debt_quiet", "text": "不問，站著", "next": "debt_quiet_2" }
+      ]
+    },
+
+    "debt_hill_2": {
+      "scene": "半山觀 · 院",
+      "speaker": "旁白",
+      "lines": [
+        "「井繩斷的那天，他在下面。」玄靜把窗戶推開一點，「我在上面。」",
+        "「他沒說是替我。我也沒問。」",
+        "過了一會兒，他從櫃裡拿出一小包藥，放在你手裡：「回去給他。他咳。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.debt_delivered", "value": true },
+        { "op": "add", "path": "player.insight", "value": 2 },
+        { "op": "journal", "text": "罐子送到了。瞎子從前在鹽井，替玄靜受過一次。" }
+      ],
+      "choices": [
+        { "id": "debt_back_ask", "text": "回藥鋪，把藥給他", "next": "debt_back" },
+        { "id": "debt_home", "text": "把藥收好，先回村", "next": null }
+      ]
+    },
+
+    "debt_quiet_2": {
+      "scene": "半山觀 · 院",
+      "speaker": "旁白",
+      "lines": [
+        "你站著。他也站著。院子裡只有銅鈴響了一聲。",
+        "過了一會兒，他從櫃裡拿出一小包藥，放在你手裡：「回去給他。他咳。」",
+        "你沒問，他也沒說。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.debt_delivered", "value": true },
+        { "op": "add", "path": "player.insight", "value": 1 },
+        { "op": "journal", "text": "罐子送到了，玄靜沒有打開。他給了一小包藥，說：回去給他。" }
+      ],
+      "choices": [
+        { "id": "debt_back_quiet", "text": "回藥鋪，把藥給他", "next": "debt_back" },
+        { "id": "debt_home_quiet", "text": "把藥收好，先回村", "next": null }
+      ]
+    },
+
+    "debt_back": {
+      "scene": "青石鎮 · 藥鋪",
+      "speaker": "旁白",
+      "lines": [
+        "「送到了。」你說。",
+        "瞎子嗯了一聲，把手上那串錢解開，數了十二枚，又收回抽屜。",
+        "「帳清了。」他說，「你的脈我記住了。以後進門不用說話。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.owed_med", "value": false },
+        { "op": "set", "path": "flags.debt_paid", "value": true },
+        { "op": "set", "path": "flags.debt_favor_done", "value": true },
+        { "op": "add", "path": "player.fame", "value": 2 },
+        { "op": "journal", "text": "十二文的帳清了。瞎子說：以後進門不用說話。" }
+      ],
+      "next": null
+    },
+
+    "debt_refuse": {
+      "scene": "青石鎮 · 藥鋪",
+      "speaker": "旁白",
+      "lines": [
+        "「也行。」他把罐子收回櫃底，沒有再看你。",
+        "你走到街上，回頭看了一眼，他還在數錢，一枚一枚地摸。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.debt_refused", "value": true },
+        { "op": "set", "path": "flags.debt_favor_done", "value": true },
+        { "op": "journal", "text": "藥鋪讓我送東西上山，我沒接。那十二文他沒再提。" }
       ],
       "next": null
     }

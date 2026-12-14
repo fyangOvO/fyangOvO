@@ -45,7 +45,7 @@ src/engine/rng.js           確定性隨機
 src/engine/save.js          版本化存檔 + .bak 回退
 src/engine/game.js          對話圖 / 日常推進 / 存讀檔
 src/llm/adapter.js          LLM 接頭（預設關閉）
-data/dialogue.json          138 節點、166 選項
+data/dialogue.json          146 節點、182 選項
 data/events.json            21 行動、46 事件
 docs/01-技術大綱.md
 docs/02-遊戲大綱.md
@@ -62,7 +62,7 @@ node tools/validate-dialogue.mjs
 node tools/smoke-test.mjs
 ```
 
-目前：靜態校驗 0 錯，冒煙測試 65/65 通過。
+目前：靜態校驗 0 錯，冒煙測試 69/69 通過。
 
 ## 改內容
 

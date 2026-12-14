@@ -1603,6 +1603,76 @@ check('上山的人：要 sect_solo 之後才會來，給一碗水加聲望', ()
   assert(g.state.journal.some((j) => j.text.includes('兩個餅')), '見聞沒有記下兩個餅');
 });
 
+console.log('\n[23] 賒的那十二文：換成一件要跑完的事');
+
+check('欠著藥錢，青石鎮藥鋪才多出那條路', () => {
+  const g = makeGame(memoryStorage(), 20270201);
+  drain(g);
+  g.state.flags.town_day = true;
+  g._enter('town_hub', true);
+  assert(!g.view().choices.some((c) => c.id === 'hub_debt'), '沒欠錢也能去說帳');
+
+  g.state.flags.owed_med = true;
+  g._enter('town_hub', true);
+  assert(g.view().choices.some((c) => c.id === 'hub_debt'), '欠了錢卻沒有說帳那條');
+
+  g.state.flags.debt_favor_done = true;
+  g._enter('town_hub', true);
+  assert(!g.view().choices.some((c) => c.id === 'hub_debt'), '帳處理完了還一直提');
+});
+
+check('有錢就還：十二文清帳，不走人情', () => {
+  const g = makeGame(memoryStorage(), 20270202);
+  drain(g);
+  g.state.flags.owed_med = true;
+  g.state.player.money = 20;
+  g._enter('debt_1', true);
+  g.choose('debt_pay');
+  assert(g.state.flags.owed_med === false, '還了錢帳還在');
+  assert(g.state.flags.debt_paid === true, '沒有留下 debt_paid');
+  assert(g.state.player.money === 8, '還錢金額不對：' + g.state.player.money);
+  assert(g.state.flags.debt_delivered !== true, '還了錢卻還是送了罐子');
+});
+
+check('送罐上山：帳清了，還知道瞎子從前在鹽井', () => {
+  const g = makeGame(memoryStorage(), 20270203);
+  drain(g);
+  g.state.flags.owed_med = true;
+  g.state.player.insight = 5;
+  const fame0 = g.state.player.fame;
+
+  g._enter('debt_1', true);
+  g.choose('debt_ask');
+  assert(g.state.nodeId === 'debt_2', '沒有拿到那個陶罐');
+  g.choose('debt_what');
+  assert(g.state.nodeId === 'debt_3', '問了裡面是什麼卻沒有下文');
+  g.choose('debt_take2');
+  assert(g.state.nodeId === 'debt_hill', '接了罐子卻沒上山');
+  g.choose('debt_ask_past');
+  assert(g.state.nodeId === 'debt_hill_2', '沒有問到井繩那天');
+  assert(g.state.flags.debt_delivered === true, '罐子沒有送到');
+  assert(g.state.player.insight === 7, '問出舊事沒有加悟性：' + g.state.player.insight);
+  g.choose('debt_back_ask');
+  assert(g.state.nodeId === 'debt_back', '沒有回藥鋪');
+  assert(g.state.flags.owed_med === false, '帳沒清');
+  assert(g.state.flags.debt_paid === true, '沒有留下 debt_paid');
+  assert(g.state.player.fame - fame0 === 2, '回話的聲望不對：+' + (g.state.player.fame - fame0));
+  assert(g.state.journal.some((j) => j.text.includes('帳清了')), '見聞沒有記下帳清了');
+  g.advance();
+});
+
+check('不接這個忙：帳留著，事情不再來', () => {
+  const g = makeGame(memoryStorage(), 20270204);
+  drain(g);
+  g.state.flags.owed_med = true;
+  g._enter('debt_1', true);
+  g.choose('debt_leave');
+  assert(g.state.nodeId === 'debt_refuse', '拒絕之後沒有收尾');
+  assert(g.state.flags.debt_refused === true, '沒有留下 debt_refused');
+  assert(g.state.flags.debt_favor_done === true, '拒絕之後事情還會再來');
+  assert(g.state.flags.owed_med === true, '帳不該被清掉');
+});
+
 const total = passed + failures.length;console.log(`\n${'─'.repeat(46)}`);
 console.log(`冒煙測試：${passed}/${total} 通過`);
 if (failures.length) {
