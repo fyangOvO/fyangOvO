@@ -1218,7 +1218,10 @@ check('三關依次可破：凡人 → 筑基 → 开光 → 融合', () => {
   assert(g.state.player.hpMax - hpMax0 === 100, '融合氣血上限不對：+' + (g.state.player.hpMax - hpMax0));
   assert(g.state.player.insight - insight0 >= 7, '悟性沒有隨破境成長：' + (g.state.player.insight - insight0));
   assert(g.state.journal.some((j) => j.text.includes('氣與身合')), '見聞沒有記下融合');
-  assert(g.activityList().find((a) => a.id === 'sect_break').enabled === false, '融合之後還能閉關');
+  assert(g.activityList().find((a) => a.id === 'sect_break').enabled === true, '融合之後閉關按鈕該留著（還通往心动）');
+  g.doActivity('sect_break');
+  assert(!g.view().choices.map((c) => c.id).includes('break_xindong'), '沒心跳就能心动');
+  drain(g);
 });
 
 check('境界不夠時不能越級閉關', () => {
@@ -1250,6 +1253,83 @@ check('存讀檔保留真氣與境界', () => {
   assert(g2.state.player.exp === 137, '真氣沒有還原：' + g2.state.player.exp);
   assert(g2.state.player.realm === '筑基', '境界沒有還原：' + g2.state.player.realm);
   assert(g2.activityList().find((a) => a.id === 'sect_sit').enabled === true, '讀檔後不能打坐');
+});
+
+console.log('\n[20] 心动：真氣 800、悟性 20、一夜的心跳');
+
+check('心跳事件只在融合之後出現，且只寫一次', () => {
+  const evt = events.events.find((e) => e.id === 'heart_night');
+  assert(evt, '找不到 heart_night 事件');
+  const g = makeGame(memoryStorage(), 20261219);
+  drain(g);
+  g.state.flags.sect_joined = true;
+  g.state.player.realm = '开光';
+  assert(testExpr(evt.expr, g.state, g.rng) === false, '开光就開始心跳');
+  g.state.player.realm = '融合';
+  assert(testExpr(evt.expr, g.state, g.rng) === true, '融合之後不心跳');
+  g.state.flags.heart_night = true;
+  assert(testExpr(evt.expr, g.state, g.rng) === false, '心跳過一次還在心跳');
+
+  // 走一遍事件節點，確認會寫進 flags 與見聞
+  const g2 = makeGame(memoryStorage(), 20261220);
+  drain(g2);
+  g2.state.flags.sect_joined = true;
+  g2.state.player.realm = '融合';
+  g2._enter('heart_night_1', true);
+  drain(g2);
+  assert(g2.state.flags.heart_night === true, '走完心跳節點沒有留下 heart_night');
+  assert(g2.state.journal.some((j) => j.text.includes('跳了七下')), '見聞沒有記下心跳');
+});
+
+check('心动三條件缺一不可', () => {
+  const g = makeGame(memoryStorage(), 20261221);
+  drain(g);
+  g.state.flags.sect_joined = true;
+  g.state.player.realm = '融合';
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+  g.state.player.exp = 800;
+
+  g.state.player.insight = 15;
+  g.state.flags.heart_night = true;
+  g.doActivity('sect_break');
+  let ids = g.view().choices.map((c) => c.id);
+  assert(!ids.includes('break_xindong'), '悟性不足就能心动');
+  drain(g);
+
+  g.state.player.insight = 20;
+  g.state.flags.heart_night = false;
+  g.doActivity('sect_break');
+  ids = g.view().choices.map((c) => c.id);
+  assert(!ids.includes('break_xindong'), '沒有心跳之夜就能心动');
+  drain(g);
+
+  g.state.flags.heart_night = true;
+  g.doActivity('sect_break');
+  ids = g.view().choices.map((c) => c.id);
+  assert(ids.includes('break_xindong'), '三條件齊了卻沒有心動那條路');
+  drain(g);
+});
+
+check('心跳之夜可破心动：氣血上限 +80，旗標與見聞齊備', () => {
+  const g = makeGame(memoryStorage(), 20261222);
+  drain(g);
+  g.state.flags.sect_joined = true;
+  g.state.flags.heart_night = true;
+  g.state.player.realm = '融合';
+  g.state.player.exp = 800;
+  g.state.player.insight = 20;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+  const hpMax0 = g.state.player.hpMax;
+
+  assert(g.activityList().find((a) => a.id === 'sect_break').enabled === true, '融合真氣滿了卻不能閉關');
+  assert(breakthrough(g, 'break_xindong', '心动'), '心跳之夜沒能心动，停在 ' + g.state.player.realm);
+  assert(g.state.flags.realm_xindong === true, '沒有留下 realm_xindong');
+  assert(g.state.flags.xindong_done === true, '沒有走完心动的收束節點');
+  assert(g.state.player.hpMax - hpMax0 === 80, '心动氣血上限不對：+' + (g.state.player.hpMax - hpMax0));
+  assert(g.state.journal.some((j) => j.text.includes('心動') || j.text.includes('心动')), '見聞沒有記下心动');
+  assert(g.activityList().find((a) => a.id === 'sect_break').enabled === false, '心动之後還能閉關');
 });
 
 const total = passed + failures.length;console.log(`\n${'─'.repeat(46)}`);

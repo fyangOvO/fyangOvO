@@ -2132,6 +2132,12 @@
           "next": "bt_ronghe_1"
         },
         {
+          "id": "break_xindong",
+          "text": "心跳之夜，推門進去",
+          "expr": "player.exp >= 800 && player.insight >= 20 && player.realm == '融合' && flags.heart_night == true",
+          "next": "bt_xindong_1"
+        },
+        {
           "id": "break_wait",
           "text": "先不進，回去再坐些日子",
           "next": null
@@ -2417,6 +2423,78 @@
       "onEnter": [
         { "op": "add", "path": "player.money", "value": 2 },
         { "op": "journal", "text": "陪灰袍人坐到半夜，他留下一枚碎銀。" }
+      ],
+      "next": null
+    },
+
+    "heart_night_1": {
+      "scene": "柴房 · 夜",
+      "speaker": "旁白",
+      "lines": [
+        "夜裡你忽然醒了。不是被聲音吵醒的。",
+        "胸口那口氣在跳。一下，一下，比脈慢，比脈沉，像是有別的東西在你身體裡數著。",
+        "你躺著不敢動，數到第七下，它停了。"
+      ],
+      "choices": [
+        { "id": "heart_sit", "text": "坐起來，聽它還在不在", "next": "heart_night_2" },
+        { "id": "heart_sleep", "text": "閉眼，裝作沒發生", "next": "heart_night_2" }
+      ]
+    },
+
+    "heart_night_2": {
+      "scene": "柴房 · 夜",
+      "speaker": "旁白",
+      "lines": [
+        "之後每個夜裡它都會跳幾下，不準時，也不多。",
+        "你沒跟玄靜說。他也沒問。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.heart_night", "value": true },
+        { "op": "journal", "text": "夜裡醒來，胸口那口氣自己跳了七下。" }
+      ],
+      "next": null
+    },
+
+    "bt_xindong_1": {
+      "scene": "空屋 · 夜",
+      "speaker": "旁白",
+      "lines": [
+        "玄靜把鑰匙給你時多說了一句：「今夜它會撞門。撞開了，你就不是原來那個人。」",
+        "你坐在黑裡。氣先跳，心跟著跳，越跳越快，最後整間屋子都在響。",
+        "響到極處，忽然靜了。"
+      ],
+      "onEnter": [
+        {
+          "op": "roll",
+          "p": 0.65,
+          "then": [
+            { "op": "realm", "value": "心动", "journal": "心跳之夜，撞開了那道門，踏入心动。" },
+            { "op": "add", "path": "player.hpMax", "value": 80 },
+            { "op": "add", "path": "player.insight", "value": 5 },
+            { "op": "add", "path": "player.body", "value": 5 },
+            { "op": "log", "text": "心跳慢下來的時候，你聽見了自己的血在走。" },
+            { "op": "set", "path": "flags.realm_xindong", "value": true }
+          ],
+          "else": [
+            { "op": "add", "path": "player.hp", "value": -25 },
+            { "op": "log", "text": "心跳亂了，撞得胸口發疼，你伏在草席上等它慢下來。" }
+          ]
+        }
+      ],
+      "next": "bt_xindong_2"
+    },
+
+    "bt_xindong_2": {
+      "scene": "觀中 · 清晨",
+      "speaker": "旁白",
+      "lines": [
+        "推門出去的時候，山霧散了一半，階上濕著。",
+        "玄靜坐在階口，手裡捏著一片落葉。「成了。」他說，不是問句。",
+        "「心動之後，眼睛會看見更多東西。看不看得住，是你的事。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.xindong_done", "value": true },
+        { "op": "journal", "text": "心动。玄靜說：看不看得住，是你的事。" }
       ],
       "next": null
     }

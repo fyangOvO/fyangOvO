@@ -42,9 +42,9 @@
 玩家狀態欄位（`state.player`）：`name age realm hp hpMax insight body money fame exp`。
 新增欄位必須同步 `createInitialState`，否則 `validate-dialogue.mjs` 會拒收指向該路徑的 `set/add`。
 
-境界階梯：`凡人 · 淬體` → `筑基` → `开光` → `融合`（再往上留 `心动`）。
-- 破境用 `realm` op，同時寫 `flags.realm_zhuji` / `realm_kaiguang` / `realm_ronghe`。
-- 真氣門檻 40 / 120 / 300，只寫在 `sect_break_1` 的 `choice.expr`，不要在別處複製第二份判斷。
+境界階梯：`凡人 · 淬體` → `筑基` → `开光` → `融合` → `心动`。
+- 破境用 `realm` op，同時寫 `flags.realm_zhuji` / `realm_kaiguang` / `realm_ronghe` / `realm_xindong`。
+- 門檻只寫在 `sect_break_1` 的 `choice.expr`，不要在別處複製第二份判斷：真氣 40 / 120 / 300 / 800；`心动` 另需 `player.insight >= 20` 與 `flags.heart_night`（由 `heart_night` 事件寫入）。
 
 ## 設計 token（`src/style.css` 的 `:root`，不改值）
 
