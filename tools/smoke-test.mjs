@@ -1673,6 +1673,142 @@ check('不接這個忙：帳留著，事情不再來', () => {
   assert(g.state.flags.owed_med === true, '帳不該被清掉');
 });
 
+console.log('\n[24] 賬本上別的名字：替別人背東西');
+
+const openLedger = (g) => {
+  g.state.flags.town_day = true;
+  g.state.flags.debt_paid = true;
+  g._enter('town_med', true);
+  return g.view().choices.map((c) => c.id);
+};
+
+check('帳沒清就沒有賬本那條；清了才出現', () => {
+  const g = makeGame(memoryStorage(), 20270301);
+  drain(g);
+  g.state.flags.town_day = true;
+  g._enter('town_med', true);
+  assert(!g.view().choices.some((c) => c.id === 'med_ledger'), '還沒清帳就能翻賬本');
+
+  const ids = openLedger(g);
+  assert(ids.includes('med_ledger'), '帳清了卻沒有翻賬本那條');
+  g.choose('med_ledger');
+  assert(g.state.nodeId === 'ledger_1', '沒有翻開冊子');
+  const lineIds = g.view().choices.map((c) => c.id);
+  assert(lineIds.filter((id) => id.startsWith('ledger_line_')).length === 3, '冊子上不是三行名字');
+});
+
+check('一次只念一行：念過的下一趟就沒有了', () => {
+  const g = makeGame(memoryStorage(), 20270302);
+  drain(g);
+  openLedger(g);
+  g.choose('med_ledger');
+  g.choose('ledger_line_1');
+  assert(g.state.nodeId === 'ledger_han', '沒有念到最上面那行');
+  assert(g.state.flags.ledger_han === true, '沒有記下韓六那行');
+  g.advance();
+
+  openLedger(g);
+  g.choose('med_ledger');
+  const ids = g.view().choices.map((c) => c.id);
+  assert(!ids.includes('ledger_line_1'), '念過的第一行又出現');
+  assert(ids.includes('ledger_line_2') && ids.includes('ledger_line_3'), '還沒念的兩行不見了');
+});
+
+check('韓六那行：十六文帶回去，冊子劃掉，事情才算完', () => {
+  const g = makeGame(memoryStorage(), 20270303);
+  drain(g);
+  g.state.flags.salt_unlocked = true;
+  openLedger(g);
+  g.choose('med_ledger');
+  g.choose('ledger_line_1');
+  g.choose('ledger_han_go');
+  assert(g.state.flags.ledger_promise === true, '沒有接下井上那趟');
+
+  // 井口多出「找一個叫韓六的人」
+  g._enter('salt_2', true);
+  assert(g.view().choices.some((c) => c.id === 'salt_find_han'), '井上沒有找韓六那條');
+  g.choose('salt_find_han');
+  assert(g.state.nodeId === 'ledger_salt_1', '沒有走到韓六面前');
+  const money0 = g.state.player.money;
+  g.choose('ledger_salt_ask');
+  assert(g.state.nodeId === 'ledger_salt_2', '沒有問出十六文');
+  assert(g.state.player.money - money0 === 16, '韓六給的錢不對：+' + (g.state.player.money - money0));
+  assert(g.state.flags.ledger_han_done === true, '沒有記下韓六已經答過');
+  g.choose('ledger_salt_back');
+  g.advance();
+
+  // 回藥鋪才劃得掉
+  openLedger(g);
+  g.choose('med_ledger');
+  assert(g.view().choices.some((c) => c.id === 'ledger_hand_back'), '錢拿回來了卻沒有交回那條');
+  const fame0 = g.state.player.fame;
+  g.choose('ledger_hand_back');
+  assert(g.state.nodeId === 'ledger_close', '沒有回到櫃前交錢');
+  assert(g.state.flags.ledger_closed === true, '冊子沒有劃');
+  assert(g.state.flags.ledger_done === true, '事情沒有收尾');
+  assert(g.state.player.fame - fame0 === 3, '劃掉名字的聲望不對：+' + (g.state.player.fame - fame0));
+  g.advance();
+  openLedger(g);
+  g._enter('town_med', true);
+  assert(!g.view().choices.some((c) => c.id === 'med_ledger'), '事情完了還能一直翻賬本');
+});
+
+check('替韓六補上二十四文：淨支出八文，聲望再 +2', () => {
+  const g = makeGame(memoryStorage(), 20270304);
+  drain(g);
+  g.state.flags.ledger_han = true;
+  g.state.player.money = 60;
+  const money0 = g.state.player.money;
+  g._enter('ledger_salt_1', true);
+  g.choose('ledger_salt_ask');
+  const ids = g.view().choices.map((c) => c.id);
+  assert(ids.includes('ledger_salt_cover'), '錢夠卻沒有替補那條');
+  const fame0 = g.state.player.fame;
+  g.choose('ledger_salt_cover');
+  assert(g.state.player.money - money0 === 16 - 24, '替補後淨額不對：' + (g.state.player.money - money0));
+  assert(g.state.player.fame - fame0 === 2, '替補的聲望不對');
+  assert(g.state.flags.ledger_han_paid === true, '沒有記下替韓六補過');
+});
+
+check('趙氏那行：走了才能劃，還在就只能記著', () => {
+  const a = makeGame(memoryStorage(), 20270305);
+  drain(a);
+  a.state.flags.ledger_granny = true;
+  a.state.flags.granny_dead = true;
+  a.state.player.insight = 5;
+  a._enter('ledger_granny', true);
+  const ids = a.view().choices.map((c) => c.id);
+  assert(ids.includes('ledger_granny_dead'), '阿婆死了卻不能劃');
+  assert(!ids.includes('ledger_granny_live'), '阿婆死了還能說她還在');
+  a.choose('ledger_granny_dead');
+  assert(a.state.flags.ledger_granny_crossed === true, '沒有劃掉趙氏');
+  assert(a.state.player.insight === 8, '劃掉名字的悟性不對：' + a.state.player.insight);
+
+  const b = makeGame(memoryStorage(), 20270306);
+  drain(b);
+  b.state.flags.ledger_granny = true;
+  b.state.flags.granny_dead = false;
+  b.state.player.insight = 5;
+  b._enter('ledger_granny', true);
+  const ids2 = b.view().choices.map((c) => c.id);
+  assert(!ids2.includes('ledger_granny_dead'), '阿婆還活著卻能劃掉她');
+  b.choose('ledger_granny_live');
+  assert(b.state.player.insight === 6, '「那就記著」的悟性不對：' + b.state.player.insight);
+  assert(b.state.flags.ledger_granny_crossed !== true, '活人被劃掉了');
+});
+
+check('最後一行是自己：那道炭是他劃的，脈太快', () => {
+  const g = makeGame(memoryStorage(), 20270307);
+  drain(g);
+  g.state.flags.ledger_self = true;
+  g.state.player.insight = 5;
+  g._enter('ledger_self', true);
+  g.choose('ledger_self_pulse');
+  assert(g.state.player.insight === 9, '自己那一行的悟性不對：' + g.state.player.insight);
+  assert(g.state.flags.ledger_pulse === true, '沒有記下脈太快');
+  assert(g.state.journal.some((j) => j.text.includes('後頭追')), '見聞沒有記下那句');
+});
+
 const total = passed + failures.length;console.log(`\n${'─'.repeat(46)}`);
 console.log(`冒煙測試：${passed}/${total} 通過`);
 if (failures.length) {

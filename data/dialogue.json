@@ -1357,6 +1357,12 @@
       ],
       "choices": [
         {
+          "id": "salt_find_han",
+          "text": "找一個叫韓六的人",
+          "expr": "flags.ledger_han == true && flags.ledger_han_done != true",
+          "next": "ledger_salt_1"
+        },
+        {
           "id": "salt_ask_hand",
           "text": "問那個斷指的人",
           "next": "salt_3"
@@ -1897,6 +1903,12 @@
         "「抓藥？還是問病？」"
       ],
       "choices": [
+        {
+          "id": "med_ledger",
+          "text": "帳清了，他好像有話要說",
+          "expr": "flags.debt_paid == true && flags.ledger_done != true",
+          "next": "ledger_1"
+        },
         {
           "id": "med_ask",
           "text": "問病",
@@ -3043,6 +3055,283 @@
         { "op": "set", "path": "flags.debt_refused", "value": true },
         { "op": "set", "path": "flags.debt_favor_done", "value": true },
         { "op": "journal", "text": "藥鋪讓我送東西上山，我沒接。那十二文他沒再提。" }
+      ],
+      "next": null
+    },
+
+    "ledger_1": {
+      "scene": "青石鎮 · 藥鋪 · 燈下",
+      "speaker": "旁白",
+      "lines": [
+        "帳清了，你還沒走。他在櫃後坐著，手放在膝上，像在等什麼。",
+        "然後他從櫃底抽出一本冊子，紙邊全捲了，比他的手還舊。「我看不見了。」",
+        "「從前有人替我念。後來那人不來了。你念。一次念一行。」"
+      ],
+      "choices": [
+        {
+          "id": "ledger_line_1",
+          "text": "念最上面那行",
+          "expr": "flags.ledger_han != true",
+          "next": "ledger_han"
+        },
+        {
+          "id": "ledger_line_2",
+          "text": "念中間那行",
+          "expr": "flags.ledger_granny != true",
+          "next": "ledger_granny"
+        },
+        {
+          "id": "ledger_line_3",
+          "text": "念最後一行",
+          "expr": "flags.ledger_self != true",
+          "next": "ledger_self"
+        },
+        {
+          "id": "ledger_hand_back",
+          "text": "把韓六的錢交給他",
+          "expr": "flags.ledger_han_done == true && flags.ledger_closed != true",
+          "next": "ledger_close"
+        },
+        { "id": "ledger_shut", "text": "把冊子合上", "next": null }
+      ]
+    },
+
+    "ledger_han": {
+      "scene": "青石鎮 · 藥鋪 · 燈下",
+      "speaker": "旁白",
+      "lines": [
+        "最上面那行墨已經舊得發褐：「井上 韓六 藥錢四十」。底下一筆小字：「未」。",
+        "「韓六。」你念。他的手停在半空。過了一會兒才說：「他還在。」",
+        "「十幾年了。我沒去討過。討債這種事，眼睛看不見是做不來的。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.ledger_han", "value": true },
+        { "op": "journal", "text": "賬本第一行：井上，韓六，藥錢四十。底下一個「未」。" }
+      ],
+      "choices": [
+        { "id": "ledger_han_why", "text": "問他這些年怎麼不去討", "next": "ledger_han_why" },
+        { "id": "ledger_han_go", "text": "說你去井上問一句", "next": "ledger_han_go" },
+        { "id": "ledger_han_quiet", "text": "不說話，把冊子推回去", "next": null }
+      ]
+    },
+
+    "ledger_han_why": {
+      "scene": "青石鎮 · 藥鋪 · 燈下",
+      "speaker": "旁白",
+      "lines": [
+        "「討債要眼睛。」他把手放在冊子上，「我看得見的時候，他還沒欠。」",
+        "「現在我看不見了，他也不用還了。這樣兩清。」",
+        "他把冊子往回收一點，又停住：「可冊子還在這兒。冊子在，就沒清。」"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.insight", "value": 2 },
+        { "op": "journal", "text": "瞎子說：冊子在，就沒清。" }
+      ],
+      "next": null
+    },
+
+    "ledger_han_go": {
+      "scene": "青石鎮 · 藥鋪 · 燈下",
+      "speaker": "旁白",
+      "lines": [
+        "「你去？」他把冊子合上，手指在封皮上按了一下。",
+        "「就問一句：還要不要還。別說是我讓你去問的。」",
+        "「他要是說不還，你也別回來告訴我。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.ledger_promise", "value": true },
+        { "op": "journal", "text": "瞎子讓我去井上問韓六：還要不要還。" }
+      ],
+      "next": null
+    },
+
+    "ledger_granny": {
+      "scene": "青石鎮 · 藥鋪 · 燈下",
+      "speaker": "旁白",
+      "lines": [
+        "中間那行寫得很擠：「趙氏 藥錢八文」，字是別人寫的，筆畫歪。",
+        "「趙氏。」你念。他想了想，「村西頭。」",
+        "「八文。這筆我沒討過。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.ledger_granny", "value": true },
+        { "op": "journal", "text": "賬本中間那行：趙氏，藥錢八文。" }
+      ],
+      "choices": [
+        { "id": "ledger_granny_why", "text": "問他為什麼沒討", "next": "ledger_granny_why" },
+        {
+          "id": "ledger_granny_dead",
+          "text": "告訴他趙氏走了",
+          "expr": "flags.granny_dead == true",
+          "next": "ledger_granny_cross"
+        },
+        {
+          "id": "ledger_granny_live",
+          "text": "告訴他趙氏還在",
+          "expr": "flags.granny_dead != true",
+          "next": "ledger_granny_live"
+        },
+        { "id": "ledger_granny_back", "text": "把冊子推回去", "next": null }
+      ]
+    },
+
+    "ledger_granny_why": {
+      "scene": "青石鎮 · 藥鋪 · 燈下",
+      "speaker": "旁白",
+      "lines": [
+        "「八文是藥錢。她那年來抓藥，掏出一把銅板，數了三遍，還差八文。」",
+        "「我說下回給。下回她沒來。」",
+        "他把這句話說得很平，像在念別人的賬。"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.insight", "value": 2 },
+        { "op": "journal", "text": "趙氏的八文，是那年抓藥差下的。瞎子說：下回她沒來。" }
+      ],
+      "next": null
+    },
+
+    "ledger_granny_cross": {
+      "scene": "青石鎮 · 藥鋪 · 燈下",
+      "speaker": "旁白",
+      "lines": [
+        "「走了。」你說。他沒有馬上說話，把冊子轉過來，摸到那一行。",
+        "他遞給你一支炭筆：「你替我劃。劃一道就行。」",
+        "你劃下去。炭在紙上很輕，像誰嘆了一口氣。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.ledger_granny_crossed", "value": true },
+        { "op": "add", "path": "player.insight", "value": 3 },
+        { "op": "journal", "text": "替瞎子把趙氏那一行劃掉了。死人不用還錢。" }
+      ],
+      "next": null
+    },
+
+    "ledger_granny_live": {
+      "scene": "青石鎮 · 藥鋪 · 燈下",
+      "speaker": "旁白",
+      "lines": [
+        "「她還在。」你說。他點了點頭，手指在那一行上按了按。",
+        "「那就記著。」",
+        "「冊子上有名字的人，我都記得他們的脈。她那個脈，像是欠著一口氣。」"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.insight", "value": 1 },
+        { "op": "journal", "text": "趙氏還在。瞎子說：那就記著。" }
+      ],
+      "next": null
+    },
+
+    "ledger_self": {
+      "scene": "青石鎮 · 藥鋪 · 燈下",
+      "speaker": "旁白",
+      "lines": [
+        "最後一行是你的名字：「林九 十二文」，底下一道炭。",
+        "「念你自己的。」他說。你念了。",
+        "「那道是我劃的。我劃得很慢，怕劃錯行。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.ledger_self", "value": true },
+        { "op": "add", "path": "player.insight", "value": 2 },
+        { "op": "journal", "text": "賬本最後一行是我自己。那道炭，是瞎子劃的。" }
+      ],
+      "choices": [
+        { "id": "ledger_self_pulse", "text": "問他記不記得我的脈", "next": "ledger_self_2" },
+        { "id": "ledger_self_shut", "text": "合上冊子", "next": null }
+      ]
+    },
+
+    "ledger_self_2": {
+      "scene": "青石鎮 · 藥鋪 · 燈下",
+      "speaker": "旁白",
+      "lines": [
+        "「你的。」他伸出手，在空氣裡按了按，像在按一個脈。",
+        "「太快。你這個歲數，脈不該這麼快。」他把手收回去，「像是有人在後頭追你。」",
+        "「不是病。是路。你走得太急了。」"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.insight", "value": 2 },
+        { "op": "set", "path": "flags.ledger_pulse", "value": true },
+        { "op": "journal", "text": "瞎子說我的脈太快，像有人在後頭追。" }
+      ],
+      "next": null
+    },
+
+    "ledger_salt_1": {
+      "scene": "鹽井 · 井口",
+      "speaker": "旁白",
+      "lines": [
+        "「韓六。」你朝井口喊。絞繩的那個人停了，桶在半空晃了一下。",
+        "「很久沒人叫我這個名字了。」他轉過來，「井上都叫我斷指。」",
+        "「藥鋪的賬上有你。」你說，「四十文。」"
+      ],
+      "choices": [
+        { "id": "ledger_salt_ask", "text": "說你只是來問一句，不是來討", "next": "ledger_salt_2" },
+        { "id": "ledger_salt_owe", "text": "問他記不記得欠著", "next": "ledger_salt_3" }
+      ]
+    },
+
+    "ledger_salt_2": {
+      "scene": "鹽井 · 井口",
+      "speaker": "旁白",
+      "lines": [
+        "他笑了，笑得很短。「討也沒用。我這隻手，一年掙不到四十文。」",
+        "他把腰上的小布袋解下來，倒在這隻手上數。十六枚。",
+        "「你帶回去。剩下的記著，記著我還在。」"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.money", "value": 16 },
+        { "op": "set", "path": "flags.ledger_han_done", "value": true },
+        { "op": "journal", "text": "韓六數了十六枚給我，說剩下的記著，記著他還在。" }
+      ],
+      "choices": [
+        {
+          "id": "ledger_salt_cover",
+          "text": "替他補上剩下的二十四文",
+          "expr": "player.money >= 24",
+          "effects": [
+            { "op": "add", "path": "player.money", "value": -24 },
+            { "op": "add", "path": "player.fame", "value": 2 },
+            { "op": "set", "path": "flags.ledger_han_paid", "value": true },
+            { "op": "journal", "text": "替他補了二十四文。韓六說：記你一份。" }
+          ],
+          "next": null
+        },
+        { "id": "ledger_salt_back", "text": "只把十六文帶回去", "next": null }
+      ]
+    },
+
+    "ledger_salt_3": {
+      "scene": "鹽井 · 井口",
+      "speaker": "旁白",
+      "lines": [
+        "「記得。」他把那隻斷指的手抬起來給你看，「藥錢是那年我兒子燒，抓的。」",
+        "「兒子沒了。錢還在。」",
+        "「你回去跟他說：我還。就是慢。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.ledger_han_done", "value": true },
+        { "op": "add", "path": "player.insight", "value": 3 },
+        { "op": "journal", "text": "韓六說：藥錢是給兒子抓的。兒子沒了，錢還在。" }
+      ],
+      "choices": [
+        { "id": "ledger_salt_3_back", "text": "點頭，回鎮上去", "next": null }
+      ]
+    },
+
+    "ledger_close": {
+      "scene": "青石鎮 · 藥鋪 · 燈下",
+      "speaker": "旁白",
+      "lines": [
+        "你把銅板擺在櫃面上。他一枚一枚地摸過去，摸到最後一枚，停了一會兒。",
+        "「夠了。」他把冊子翻過來，摸到韓六那一行，劃掉。",
+        "「他還在井上？」你說是。「那就好。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.ledger_closed", "value": true },
+        { "op": "set", "path": "flags.ledger_done", "value": true },
+        { "op": "add", "path": "player.fame", "value": 3 },
+        { "op": "add", "path": "player.insight", "value": 2 },
+        { "op": "journal", "text": "韓六那一行劃掉了。瞎子說：那就好。" }
       ],
       "next": null
     }
