@@ -361,6 +361,30 @@
       ],
       "journal": "夜裡調息，數自己的呼吸。",
       "eventChance": 0.25
+    },
+    {
+      "id": "wait_breath",
+      "label": "等那口氣",
+      "hint": "什麼都不練，只坐著等它跟上；急了就更慢",
+      "expr": "flags.breath_wait_method == true && flags.breath_left == true && flags.breath_returned != true",
+      "effects": [
+        { "op": "add", "path": "player.hp", "value": -3 },
+        { "op": "add", "path": "flags.breath_wait_tries", "value": 1 },
+        {
+          "op": "if",
+          "expr": "flags.breath_wait_tries >= 3",
+          "then": [
+            { "op": "set", "path": "flags.breath_returned", "value": true },
+            { "op": "add", "path": "player.insight", "value": 5 },
+            { "op": "add", "path": "player.hpMax", "value": 5 },
+            { "op": "log", "text": "第三夜，那口氣回來了。慢半拍，跟從前一樣。" },
+            { "op": "journal", "text": "等到第三夜，那口氣自己跟上來了。我沒有拉它。" }
+          ],
+          "else": [{ "op": "log", "text": "坐到天亮，還是只有一口。" }]
+        }
+      ],
+      "journal": "什麼都不練，坐著等那口氣。",
+      "eventChance": 0.1
     }
   ],
   "events": [
@@ -881,6 +905,16 @@
       "expr": "day >= 28 && flags.breath_heard != true && (flags.has_scroll == true || flags.ledger_pulse == true)",
       "node": "breath_1",
       "journal": "三更醒著，聽見多出來的一口氣。"
+    },
+    {
+      "id": "breath_left",
+      "title": "落在後頭",
+      "weight": 9,
+      "pool": ["sect_sit", "meditate", "rest"],
+      "once": true,
+      "expr": "player.exp >= 300 && flags.breath_settled == true && flags.breath_left != true",
+      "node": "breath_left_1",
+      "journal": "那口氣落在後頭了。"
     },
     {
       "id": "pilgrim",

@@ -2158,13 +2158,13 @@
         {
           "id": "break_ronghe",
           "text": "合氣於身，坐一夜",
-          "expr": "player.exp >= 300 && player.realm == '开光'",
+          "expr": "player.exp >= 300 && player.realm == '开光' && (flags.breath_left != true || flags.breath_returned == true)",
           "next": "bt_ronghe_1"
         },
         {
           "id": "break_xindong",
           "text": "心跳之夜，推門進去",
-          "expr": "player.exp >= 800 && player.insight >= 20 && player.realm == '融合' && flags.heart_night == true",
+          "expr": "player.exp >= 800 && player.insight >= 20 && player.realm == '融合' && flags.heart_night == true && (flags.breath_left != true || flags.breath_returned == true)",
           "next": "bt_xindong_1"
         },
         {
@@ -3469,6 +3469,89 @@
         { "op": "set", "path": "flags.breath_pulse_checked", "value": true },
         { "op": "add", "path": "player.insight", "value": 3 },
         { "op": "journal", "text": "瞎子再搭脈：慢了。你這口氣，現在只有一口了。" }
+      ],
+      "next": null
+    },
+
+    "breath_left_1": {
+      "scene": "你的屋 · 夜",
+      "speaker": "旁白",
+      "lines": [
+        "你坐下去，數自己的呼吸。數到三十，忽然聽出來了——",
+        "屋裡只有一口。",
+        "那口慢半拍的，不見了。它不是走了，是落在後頭，遠得聽不見。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.breath_left", "value": true },
+        { "op": "journal", "text": "真氣漲得太快，那口氣落在後頭，聽不見了。" }
+      ],
+      "choices": [
+        { "id": "breath_left_count", "text": "再數，數到天亮", "next": "breath_left_count" },
+        { "id": "breath_left_hill", "text": "上山去問玄靜", "next": "breath_left_master" },
+        { "id": "breath_left_ignore", "text": "不管它，照舊去練", "next": "breath_left_ignore" }
+      ]
+    },
+
+    "breath_left_count": {
+      "scene": "你的屋 · 天亮",
+      "speaker": "旁白",
+      "lines": [
+        "一百、兩百、一千。你數到雞叫。",
+        "一直只有一口。你自己的那一口，進得急，出得也急。",
+        "天亮時你站起來，腿是軟的。院子裡的霜，你踩上去，沒有聲音。"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.hp", "value": -6 },
+        { "op": "add", "path": "player.insight", "value": 2 },
+        { "op": "set", "path": "flags.breath_left_known", "value": true },
+        { "op": "journal", "text": "數到天亮，一直只有一口。踩上霜，沒有聲音。" }
+      ],
+      "next": null
+    },
+
+    "breath_left_ignore": {
+      "scene": "你的屋 · 日",
+      "speaker": "旁白",
+      "lines": [
+        "之後幾日，真氣漲得比從前還快。一坐下去，小腹裡那點熱就往上冒。",
+        "可夜裡睡不著。早上起來，手是涼的，指甲底下發青。",
+        "你照舊去練。練得越順，越覺得屋裡空。"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.exp", "value": 6 },
+        { "op": "add", "path": "player.hp", "value": -8 },
+        { "op": "set", "path": "flags.breath_ignored", "value": true },
+        { "op": "journal", "text": "不管那口氣，照舊練。真氣漲得快，手是涼的，指甲底下發青。" }
+      ],
+      "next": null
+    },
+
+    "breath_left_master": {
+      "scene": "半山觀 · 院",
+      "speaker": "旁白",
+      "lines": [
+        "玄靜聽完，沒有立刻說話。他把你從頭看到腳，像在看一株長歪了的苗。",
+        "「它跟不上，是因為你先走了。」",
+        "「它記得的東西比你多，走得比你慢。你把它丟在後頭，它就不認得你了。」"
+      ],
+      "choices": [
+        { "id": "breath_left_how", "text": "問怎麼把它等回來", "next": "breath_left_how" },
+        { "id": "breath_left_leave", "text": "說自己等不了", "next": null }
+      ]
+    },
+
+    "breath_left_how": {
+      "scene": "半山觀 · 院",
+      "speaker": "旁白",
+      "lines": [
+        "「等。什麼都不練，坐著，讓它自己跟上來。」",
+        "「別去拉它。你一拉，它就更慢。」",
+        "他把窗推開一條縫：「有時候三天，有時候三年。這個我不替你算。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.breath_wait_method", "value": true },
+        { "op": "add", "path": "player.insight", "value": 3 },
+        { "op": "journal", "text": "玄靜說：別去拉它。你一拉，它就更慢。" }
       ],
       "next": null
     }

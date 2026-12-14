@@ -1929,6 +1929,117 @@ check('合上之後，瞎子再搭一次脈說「只有一口了」', () => {
   g.advance();
 });
 
+console.log('\n[26] 走得急的那天：那口氣落在後頭');
+
+check('落在後頭：真氣過 300、又合上過呼吸才會發生', () => {
+  const evt = events.events.find((e) => e.id === 'breath_left');
+  assert(evt, '找不到落在後頭事件');
+  assert(evt.once === true, '落在後頭不是一次性事件');
+
+  const g = makeGame(memoryStorage(), 20270501);
+  drain(g);
+  g.state.player.exp = 320;
+  g.state.flags.breath_settled = false;
+  assert(testExpr(evt.expr, g.state, g.rng) === false, '沒合上過呼吸也會落後');
+  g.state.flags.breath_settled = true;
+  g.state.player.exp = 260;
+  assert(testExpr(evt.expr, g.state, g.rng) === false, '真氣沒到 300 就落後');
+  g.state.player.exp = 320;
+  assert(testExpr(evt.expr, g.state, g.rng) === true, '條件齊了卻不落後');
+  g.state.flags.breath_left = true;
+  assert(testExpr(evt.expr, g.state, g.rng) === false, '落後兩次');
+});
+
+check('落在後頭之後：真氣照漲，融合卻推不開門', () => {
+  const g = makeGame(memoryStorage(), 20270502);
+  drain(g);
+  g.state.flags.sect_joined = true;
+  g.state.flags.breath_settled = true;
+  g.state.flags.breath_left = true;
+  g.state.player.realm = '开光';
+  g.state.player.exp = 400;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+
+  g.doActivity('sect_break');
+  let ids = g.view().choices.map((c) => c.id);
+  assert(!ids.includes('break_ronghe'), '那口氣沒回來就能融和');
+  drain(g);
+
+  g.state.flags.breath_returned = true;
+  g.doActivity('sect_break');
+  ids = g.view().choices.map((c) => c.id);
+  assert(ids.includes('break_ronghe'), '等回來了卻還是推不開');
+  drain(g);
+});
+
+check('調息在落後之後確實失效', () => {
+  const g = makeGame(memoryStorage(), 20270503);
+  drain(g);
+  g.state.flags.breath_method = true;
+  g.state.flags.breath_settled = true;
+  g.state.flags.breath_left = true;
+  assert(g.activityList().find((a) => a.id === 'tune_breath').enabled === false, '落後了還能調息');
+});
+
+check('「等那口氣」要先上山問，三次才回來', () => {
+  const g = makeGame(memoryStorage(), 20270504);
+  drain(g);
+  g.state.flags.breath_left = true;
+  assert(g.activityList().find((a) => a.id === 'wait_breath').enabled === false, '沒問就先會等');
+
+  g._enter('breath_left_master', true);
+  g.choose('breath_left_how');
+  assert(g.state.flags.breath_wait_method === true, '問了卻沒拿到等的法子');
+  g.advance();
+  assert(g.activityList().find((a) => a.id === 'wait_breath').enabled === true, '拿到法子卻不能等');
+
+  g.state.player.insight = 5;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+  const exp0 = g.state.player.exp;
+  for (let i = 0; i < 2; i += 1) {
+    g.doActivity('wait_breath');
+    drain(g);
+  }
+  assert(g.state.flags.breath_wait_tries === 2, '前兩夜沒有計數');
+  assert(g.state.flags.breath_returned !== true, '第二夜就回來了');
+  assert(g.state.player.exp === exp0, '等它回來的時候真氣還在漲');
+  assert(g.state.player.insight === 5, '前兩夜不該給悟性');
+
+  const insight2 = g.state.player.insight;
+  g.doActivity('wait_breath');
+  assert(g.state.flags.breath_returned === true, '第三夜沒有回來');
+  assert(g.state.player.insight - insight2 === 5, '回來那夜的悟性不對');
+  assert(g.state.journal.some((j) => j.text.includes('沒有拉它')), '見聞沒有記下沒有拉它');
+  drain(g);
+  assert(g.activityList().find((a) => a.id === 'wait_breath').enabled === false, '回來了還能一直等');
+});
+
+check('夜裡三條路：數到天亮、上山、或不管它', () => {
+  const a = makeGame(memoryStorage(), 20270505);
+  drain(a);
+  a.state.flags.breath_settled = true;
+  a.state.player.hpMax = 999999;
+  a.state.player.hp = 999999;
+  a._enter('breath_left_1', true);
+  assert(a.state.flags.breath_left === true, '沒有留下 breath_left');
+  const hp0 = a.state.player.hp;
+  a.choose('breath_left_count');
+  assert(hp0 - a.state.player.hp === 6, '數到天亮的氣血代價不對');
+
+  const b = makeGame(memoryStorage(), 20270506);
+  drain(b);
+  b.state.flags.breath_settled = true;
+  b._enter('breath_left_1', true);
+  const exp0 = b.state.player.exp;
+  const hp1 = b.state.player.hp;
+  b.choose('breath_left_ignore');
+  assert(b.state.player.exp - exp0 === 6, '不管它反而沒有漲真氣：+' + (b.state.player.exp - exp0));
+  assert(hp1 - b.state.player.hp === 8, '不管它的氣血代價不對');
+  assert(b.state.flags.breath_ignored === true, '沒有記下不管它');
+});
+
 const total = passed + failures.length;console.log(`\n${'─'.repeat(46)}`);
 console.log(`冒煙測試：${passed}/${total} 通過`);
 if (failures.length) {
