@@ -313,6 +313,14 @@
       "eventChance": 0.3
     },
     {
+      "id": "sect_solo",
+      "label": "觀裡只剩兩個人",
+      "hint": "玄靜下山之後，鑰匙在你腰上",
+      "expr": "flags.lingji_done == true && flags.sect_solo != true",
+      "effects": [],
+      "node": "solo_1"
+    },
+    {
       "id": "sect_break",
       "label": "閉關衝關",
       "hint": "後院空屋，真氣夠了才推得開（40 / 120 / 300 / 800 / 1500）",
@@ -829,6 +837,15 @@
       "expr": "day >= 20 && flags.plague_done != true",
       "node": "plague_1",
       "journal": "村裡起了熱病。"
+    },
+    {
+      "id": "pilgrim",
+      "title": "上山的人",
+      "weight": 7,
+      "pool": ["sect_chores", "sect_sit"],
+      "expr": "flags.sect_solo == true",
+      "node": "pilgrim_1",
+      "journal": "有人上山。"
     }
   ]
 }

@@ -1564,6 +1564,45 @@ check('熱病：拖過三日，阿婆死，舊的阿婆事件不再出現', () =
   assert(granny.expr && granny.expr.includes('granny_dead'), '阿婆死後，舊的阿婆事件還會再來');
 });
 
+console.log('\n[23] 灵寂之后：觀裡只剩兩個人');
+
+check('玄靜下山後才出現「觀裡只剩兩個人」，走完留下 sect_solo', () => {
+  const g = makeGame(memoryStorage(), 20261231);
+  drain(g);
+  g.state.flags.sect_joined = true;
+  assert(g.activityList().find((a) => a.id === 'sect_solo').enabled === false, '玄靜還在就能只剩兩個人');
+
+  g.state.flags.lingji_done = true;
+  assert(g.activityList().find((a) => a.id === 'sect_solo').enabled === true, '玄靜下山了卻沒有這一天');
+
+  const hpMax0 = g.state.player.hpMax;
+  g.doActivity('sect_solo');
+  assert(g.view().lines.some((l) => l.includes('你會走嗎')), '阿礫沒有問那句');
+  g.choose('solo_stay');
+  drain(g);
+  assert(g.state.flags.sect_solo === true, '沒有留下 sect_solo');
+  assert(g.state.player.hpMax - hpMax0 === 10, '留下的氣血上限不對：+' + (g.state.player.hpMax - hpMax0));
+  assert(g.activityList().find((a) => a.id === 'sect_solo').enabled === false, '這段能重複走');
+});
+
+check('上山的人：要 sect_solo 之後才會來，給一碗水加聲望', () => {
+  const evt = events.events.find((e) => e.id === 'pilgrim');
+  assert(evt, '找不到 pilgrim 事件');
+  const g = makeGame(memoryStorage(), 20270101);
+  drain(g);
+  g.state.flags.sect_joined = true;
+  assert(testExpr(evt.expr, g.state, g.rng) === false, '還沒一個人守觀就有人上山');
+  g.state.flags.sect_solo = true;
+  assert(testExpr(evt.expr, g.state, g.rng) === true, '一個人守觀卻沒人上山');
+
+  const fame = g.state.player.fame;
+  g._enter('pilgrim_1', true);
+  g.choose('pilgrim_water');
+  drain(g);
+  assert(g.state.player.fame - fame === 2, '打一碗水沒有加聲望');
+  assert(g.state.journal.some((j) => j.text.includes('兩個餅')), '見聞沒有記下兩個餅');
+});
+
 const total = passed + failures.length;console.log(`\n${'─'.repeat(46)}`);
 console.log(`冒煙測試：${passed}/${total} 通過`);
 if (failures.length) {

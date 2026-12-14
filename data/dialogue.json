@@ -2803,6 +2803,94 @@
         { "op": "journal", "text": "阿婆走了。她門口那張白紙，我記得字是怎麼寫的。" }
       ],
       "next": null
+    },
+
+    "solo_1": {
+      "scene": "觀中 · 階下",
+      "speaker": "旁白",
+      "lines": [
+        "玄靜下山第七天，觀裡只剩你和阿礫。",
+        "他把柴劈完，坐在階上，忽然問：「你會走嗎？」",
+        "銅鈴響了一聲。風從北邊來。"
+      ],
+      "choices": [
+        { "id": "solo_stay", "text": "不走，先把階掃完", "next": "solo_2" },
+        { "id": "solo_go", "text": "總有一天要走", "next": "solo_3" }
+      ]
+    },
+
+    "solo_2": {
+      "scene": "觀中 · 階下",
+      "speaker": "旁白",
+      "lines": [
+        "他哦了一聲，起身去擔水。",
+        "你把階從上掃到下，掃到第三遍，太陽就到山後去了。",
+        "夜裡坐在柴房，你忽然明白玄靜為什麼每天掃階。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.sect_solo", "value": true },
+        { "op": "add", "path": "player.hpMax", "value": 10 },
+        { "op": "journal", "text": "玄靜下山第七天。阿礫問我會不會走，我說先把階掃完。" }
+      ],
+      "next": null
+    },
+
+    "solo_3": {
+      "scene": "觀中 · 階下",
+      "speaker": "旁白",
+      "lines": [
+        "他沒說話，把斧頭放下，過了一會兒才說：「我也走。」",
+        "你說好。兩個人都沒有再說話。",
+        "那天夜裡你把《引氣》抄了一份，壓在他枕頭底下。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.sect_solo", "value": true },
+        { "op": "add", "path": "player.insight", "value": 2 },
+        { "op": "journal", "text": "阿礫說他也走。我把《引氣》抄了一份留給他。" }
+      ],
+      "next": null
+    },
+
+    "pilgrim_1": {
+      "scene": "觀門 · 午後",
+      "speaker": "旁白",
+      "lines": [
+        "有人上山。是個背著孩子的女人，走了很久，鞋上全是泥。",
+        "「聽說這裡有位道長。」她把孩子往上托了托，「他夜裡發熱。」",
+        "你說道長下山了。她站在階下，沒有走。"
+      ],
+      "choices": [
+        { "id": "pilgrim_water", "text": "打一碗水，讓他們歇一歇", "next": "pilgrim_2" },
+        { "id": "pilgrim_temple", "text": "說這裡不是廟，請她下山", "next": "pilgrim_3" }
+      ]
+    },
+
+    "pilgrim_2": {
+      "scene": "觀門 · 午後",
+      "speaker": "旁白",
+      "lines": [
+        "孩子喝了水，睡著了。女人一直道謝，臨走把懷裡兩個餅留在階上。",
+        "你看著那兩個餅，想起玄靜桌上那七包藥。"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.fame", "value": 2 },
+        { "op": "journal", "text": "背孩子的女人上山，我打了一碗水，她留下兩個餅。" }
+      ],
+      "next": null
+    },
+
+    "pilgrim_3": {
+      "scene": "觀門 · 午後",
+      "speaker": "旁白",
+      "lines": [
+        "她說了聲叨擾，抱著孩子往下走，走到一半回頭看了一眼。",
+        "你站在階上，看著她的鞋印一路往下，到看不見為止。"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.insight", "value": 1 },
+        { "op": "journal", "text": "有個女人背著發熱的孩子上山，我讓她下山了。" }
+      ],
+      "next": null
     }
   }
 }
