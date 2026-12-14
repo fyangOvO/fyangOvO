@@ -27,7 +27,8 @@ export function createInitialState() {
       insight: 5,
       body: 0,
       money: 8,
-      fame: 0
+      fame: 0,
+      exp: 0
     },
     day: 1,
     season: '秋',

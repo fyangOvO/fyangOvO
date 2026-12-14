@@ -1983,6 +1983,442 @@
           "next": null
         }
       ]
+    },
+
+    "sect_1": {
+      "scene": "半山 · 觀門",
+      "speaker": "旁白",
+      "lines": [
+        "青石鎮往北走半日，山腰有一道石階，階盡處是半山觀。",
+        "觀不大，牆是土黃的，屋簷下掛著一只舊銅鈴，風來時響一聲。",
+        "門開著。院裡有人背對著你，慢慢抬手，又慢慢落下。"
+      ],
+      "choices": [
+        {
+          "id": "sect_wait",
+          "text": "站在階下，等他把手放下",
+          "next": "sect_2"
+        },
+        {
+          "id": "sect_call",
+          "text": "出聲問：這裡收人嗎",
+          "next": "sect_2b"
+        },
+        {
+          "id": "sect_turn",
+          "text": "看一眼就走",
+          "next": "sect_leave"
+        }
+      ]
+    },
+
+    "sect_2": {
+      "scene": "半山 · 院中",
+      "speaker": "旁白",
+      "lines": [
+        "他把手放下，轉身看你。是個瘦老頭，眼睛很亮，鬍子沒幾根。",
+        "「你這口氣，浮的。」他說，「浮著的人上山，多半是心裡擱了事。」",
+        "你沒答。他指了指院角那口半空的水缸。"
+      ],
+      "choices": [
+        {
+          "id": "sect_fetch",
+          "text": "把水缸挑滿",
+          "next": "sect_3"
+        },
+        {
+          "id": "sect_ask_gas",
+          "text": "問：方才是氣嗎",
+          "next": "sect_ask_gas"
+        }
+      ]
+    },
+
+    "sect_2b": {
+      "scene": "半山 · 院中",
+      "speaker": "旁白",
+      "lines": [
+        "「收人？」他笑了一聲，笑得很輕，「觀裡只剩我一個，和一個燒火的。」",
+        "「你要留下，就挑水、劈柴、掃階。我不趕你，也不留你。」",
+        "他說完，又把手抬起來，像是你還沒問過。"
+      ],
+      "choices": [
+        {
+          "id": "sect_fetch_b",
+          "text": "把水缸挑滿",
+          "next": "sect_3"
+        },
+        {
+          "id": "sect_ask_gas_b",
+          "text": "問：方才是氣嗎",
+          "next": "sect_ask_gas"
+        }
+      ]
+    },
+
+    "sect_ask_gas": {
+      "scene": "半山 · 院中",
+      "speaker": "玄靜",
+      "lines": [
+        "「氣不是玄東西。」他抬手，掌心朝院中那株老梅，「你在河邊挑水，腰是這麼直的——」",
+        "「氣就是那個直。」",
+        "你聽不懂。他也不再多說，只讓你跟他進竈房。"
+      ],
+      "next": "sect_3"
+    },
+
+    "sect_3": {
+      "scene": "觀中 · 竈房",
+      "speaker": "旁白",
+      "lines": [
+        "竈房裡有個比你小兩歲的少年，叫阿礫，臉上總有一道灰。",
+        "玄靜從櫃裡取出一卷手抄，紙已經黃了：「照上面做。看不懂就問，問了我不一定答。」",
+        "卷上第一行只有三個字：先靜坐。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.sect_joined", "value": true },
+        { "op": "journal", "text": "上了半山觀，留下挑水掃階，得一手抄《引氣》。" }
+      ],
+      "next": "sect_4"
+    },
+
+    "sect_4": {
+      "scene": "觀中 · 柴房",
+      "speaker": "旁白",
+      "lines": [
+        "夜裡你坐在柴房，按卷上的樣子盤腿。腿麻，心裡亂。",
+        "半個時辰之後，腰後忽然有一點熱，很細，像有人用指頭點了一下。",
+        "再想抓住，就沒了。"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.exp", "value": 6 },
+        { "op": "journal", "text": "第一次在柴房靜坐，腰後有一點熱，轉眼散了。" }
+      ],
+      "next": null
+    },
+
+    "sect_leave": {
+      "scene": "半山 · 石階",
+      "speaker": "旁白",
+      "lines": ["你順著階往下走。銅鈴在身後又響了一聲，像是送人。"],
+      "onEnter": [{ "op": "journal", "text": "上過半山觀，又下來了。" }],
+      "next": null
+    },
+
+    "sect_break_1": {
+      "scene": "觀中 · 後院",
+      "speaker": "旁白",
+      "lines": [
+        "後院有一間空屋，門板薄，窗上糊著舊紙。玄靜說他師父從前在這裡閉關。",
+        "「要進就進。三天不出來也行，出不來也行。」他把鑰匙放在窗台上。"
+      ],
+      "choices": [
+        {
+          "id": "break_zhuji",
+          "text": "氣沉丹田，七日不出",
+          "expr": "player.exp >= 40 && (player.realm == '凡人' || player.realm == '凡人 · 淬體')",
+          "next": "bt_zhuji_1"
+        },
+        {
+          "id": "break_kaiguang",
+          "text": "開眼見光，守三日",
+          "expr": "player.exp >= 120 && player.realm == '筑基'",
+          "next": "bt_kaiguang_1"
+        },
+        {
+          "id": "break_ronghe",
+          "text": "合氣於身，坐一夜",
+          "expr": "player.exp >= 300 && player.realm == '开光'",
+          "next": "bt_ronghe_1"
+        },
+        {
+          "id": "break_wait",
+          "text": "先不進，回去再坐些日子",
+          "next": null
+        }
+      ]
+    },
+
+    "bt_zhuji_1": {
+      "scene": "空屋 · 閉關",
+      "speaker": "旁白",
+      "lines": [
+        "門從裡頭閂上。屋裡只有一張草席，一盞油燈。",
+        "第一日，熱在腰後。第二日，熱走到背上，像一條蟲在皮下爬。第三日，它停在胸口，不動了。",
+        "你想起玄靜說的「氣就是那個直」，就把腰挺直。"
+      ],
+      "onEnter": [
+        {
+          "op": "roll",
+          "p": 0.78,
+          "then": [
+            { "op": "realm", "value": "筑基", "journal": "閉關七日，氣沉丹田，踏入筑基。" },
+            { "op": "add", "path": "player.hpMax", "value": 20 },
+            { "op": "add", "path": "player.body", "value": 2 },
+            { "op": "add", "path": "player.hp", "value": 10 },
+            { "op": "log", "text": "第七日天亮，胸口那團熱散進四肢。" },
+            { "op": "set", "path": "flags.realm_zhuji", "value": true }
+          ],
+          "else": [
+            { "op": "add", "path": "player.hp", "value": -12 },
+            { "op": "log", "text": "第四日氣息岔了，你扶著牆嘔了一陣，只好開門出來。" }
+          ]
+        }
+      ],
+      "next": "bt_zhuji_2"
+    },
+
+    "bt_zhuji_2": {
+      "scene": "空屋 · 門外",
+      "speaker": "旁白",
+      "lines": [
+        "阿礫端著一碗水等在門口，見你出來，先看你的臉，才把碗遞過來。",
+        "玄靜在院裡掃落葉，沒問裡頭的事，只說：「掃完階再吃飯。」"
+      ],
+      "next": null
+    },
+
+    "bt_kaiguang_1": {
+      "scene": "空屋 · 夜",
+      "speaker": "旁白",
+      "lines": [
+        "你坐在黑裡聽自己的氣。它不再是一條蟲，是一片淺水，鋪在皮肉之間。",
+        "第三夜你睜眼，忽然看見屋裡有極淡的光——從窗縫、從草席、從自己的手背上浮出來。",
+        "你知道那不是眼睛看見的。"
+      ],
+      "onEnter": [
+        {
+          "op": "roll",
+          "p": 0.75,
+          "then": [
+            { "op": "realm", "value": "开光", "journal": "守了三夜，睜眼見光，踏入开光。" },
+            { "op": "add", "path": "player.hpMax", "value": 30 },
+            { "op": "add", "path": "player.insight", "value": 3 },
+            { "op": "log", "text": "光很淡，但是穩的。" },
+            { "op": "set", "path": "flags.realm_kaiguang", "value": true }
+          ],
+          "else": [
+            { "op": "add", "path": "player.hp", "value": -16 },
+            { "op": "log", "text": "第二夜光散了，眼底一陣刺痛，你捂著眼坐到天亮。" }
+          ]
+        }
+      ],
+      "next": "bt_kaiguang_2"
+    },
+
+    "bt_kaiguang_2": {
+      "scene": "觀中 · 清晨",
+      "speaker": "玄靜",
+      "lines": [
+        "玄靜看了你很久，才說：「眼開了，別亂看。」",
+        "「山下的光太多。看多了，心就散。」"
+      ],
+      "next": null
+    },
+
+    "bt_ronghe_1": {
+      "scene": "空屋 · 長夜",
+      "speaker": "旁白",
+      "lines": [
+        "玄靜留下半盞燈油。「今夜燈滅之前，別睜眼。」",
+        "你坐著。氣在皮下走，一圈，又一圈，慢慢與你自己的呼吸合上，分不出哪個是你的。",
+        "燈油燒到最後，火苗晃了一下。"
+      ],
+      "onEnter": [
+        {
+          "op": "roll",
+          "p": 0.7,
+          "then": [
+            { "op": "realm", "value": "融合", "journal": "守了一夜燈，氣與身合，踏入融合。" },
+            { "op": "add", "path": "player.hpMax", "value": 50 },
+            { "op": "add", "path": "player.insight", "value": 4 },
+            { "op": "add", "path": "player.body", "value": 4 },
+            { "op": "log", "text": "燈滅的一刻，氣與身不再分。" },
+            { "op": "set", "path": "flags.realm_ronghe", "value": true }
+          ],
+          "else": [
+            { "op": "add", "path": "player.hp", "value": -20 },
+            { "op": "log", "text": "燈滅得太快，氣散回四肢，你在地上坐到天亮。" }
+          ]
+        }
+      ],
+      "next": "bt_ronghe_2"
+    },
+
+    "bt_ronghe_2": {
+      "scene": "觀中 · 天亮",
+      "speaker": "旁白",
+      "lines": [
+        "你推門出去，山霧正從階下往上爬。",
+        "遠處不知什麼地方有一聲鶴鳴，很遠，像從別的山頭傳來。",
+        "玄靜站在階口，背著手，什麼也沒說。他鬢角的白，比去年多了。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.fusion_done", "value": true },
+        { "op": "journal", "text": "在空屋守了一夜燈，氣與身合。玄靜的鬢角又白了幾分。" }
+      ],
+      "next": null
+    },
+
+    "sect_lamp": {
+      "scene": "觀中 · 長明燈",
+      "speaker": "旁白",
+      "lines": [
+        "殿裡有一盞長明燈，燈芯很細。玄靜每月初一添一次油，從不多添。",
+        "「燈不能太亮。」他說，「亮了自己就看不見了。」",
+        "你幫他把燈罩擦乾淨，銅上有一層薄薄的煙垢。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.sect_lamp_seen", "value": true },
+        { "op": "journal", "text": "幫玄靜擦長明燈，銅上有煙垢。" }
+      ],
+      "choices": [
+        {
+          "id": "lamp_ask",
+          "text": "問：這燈供的是誰",
+          "next": "sect_lamp_2"
+        },
+        {
+          "id": "lamp_silent",
+          "text": "什麼也不問，把燈罩放回去",
+          "next": null
+        }
+      ]
+    },
+
+    "sect_lamp_2": {
+      "scene": "觀中 · 長明燈",
+      "speaker": "玄靜",
+      "lines": [
+        "「不供誰。」他說，「給夜裡上山的人留個記號。」",
+        "他說完就出去了，銅鈴響了一聲。"
+      ],
+      "next": null
+    },
+
+    "sect_wound": {
+      "scene": "竈房 · 阿礫",
+      "speaker": "旁白",
+      "lines": [
+        "阿礫劈柴時把手掌劃了一道，血順著指縫往下滴，他先用袖子擦。",
+        "你按住他的手，看見掌心有一層很厚的繭。"
+      ],
+      "onEnter": [{ "op": "journal", "text": "阿礫的手掌劃破了。" }],
+      "choices": [
+        {
+          "id": "wound_bind",
+          "text": "撕一條布給他纏上",
+          "next": "sect_wound_2"
+        },
+        {
+          "id": "wound_wash",
+          "text": "拉他到水缸邊先洗淨",
+          "next": "sect_wound_2"
+        }
+      ]
+    },
+
+    "sect_wound_2": {
+      "scene": "竈房 · 阿礫",
+      "speaker": "旁白",
+      "lines": [
+        "他不習慣被人擺弄傷口，繃著臉，最後說了句：「多謝。」",
+        "說完又去劈柴，這一回用的是左手。"
+      ],
+      "next": null
+    },
+
+    "sect_master": {
+      "scene": "觀中 · 窗下",
+      "speaker": "旁白",
+      "lines": [
+        "玄靜在窗下分藥。藥是山裡採的，曬得很乾，一撮一撮配好。",
+        "「這包是給山下陳家的。」他把其中一包推到一邊，「他女人夜裡咳。」",
+        "桌上擺著七包，沒有一包是他自己的。"
+      ],
+      "choices": [
+        {
+          "id": "master_ask",
+          "text": "問：你自己的藥呢",
+          "next": "sect_master_2"
+        },
+        {
+          "id": "master_help",
+          "text": "幫他把藥包好，下山送一趟",
+          "next": "sect_master_3"
+        }
+      ]
+    },
+
+    "sect_master_2": {
+      "scene": "觀中 · 窗下",
+      "speaker": "玄靜",
+      "lines": ["「我這把骨頭，吃藥也是浪費。」他說得很平常，手沒停。"],
+      "next": null
+    },
+
+    "sect_master_3": {
+      "scene": "山下 · 陳家門口",
+      "speaker": "旁白",
+      "lines": [
+        "陳家的女人接了藥，問你是誰家的孩子。你說半山觀。",
+        "她哦了一聲，進屋拿了五文錢出來，你沒接，她塞進你手裡就關了門。"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.money", "value": 5 },
+        { "op": "journal", "text": "替玄靜下山送藥，陳家硬塞了五文。" }
+      ],
+      "next": null
+    },
+
+    "sect_visitor": {
+      "scene": "觀外 · 夜半",
+      "speaker": "旁白",
+      "lines": [
+        "半夜有人敲門，敲得很輕，三下，停一停，又三下。",
+        "門外站著一個穿灰袍的人，肩上落了霜。他不進來，只要一碗熱水。",
+        "水喝完，他坐在階上看北方。天上有光，一閃就沒。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.sect_visitor_seen", "value": true },
+        { "op": "journal", "text": "夜半有灰袍人敲門，只要一碗熱水，看了很久的北方。" }
+      ],
+      "choices": [
+        {
+          "id": "visitor_ask",
+          "text": "問他從哪裡來",
+          "next": "sect_visitor_2"
+        },
+        {
+          "id": "visitor_quiet",
+          "text": "陪他坐著，不問",
+          "next": "sect_visitor_3"
+        }
+      ]
+    },
+
+    "sect_visitor_2": {
+      "scene": "觀外 · 夜半",
+      "speaker": "灰袍人",
+      "lines": [
+        "「北邊。」他說，「再往北，就沒人記得了。」",
+        "他把碗放下，走出兩步又回頭：「你們這盞燈，位置好。」"
+      ],
+      "next": null
+    },
+
+    "sect_visitor_3": {
+      "scene": "觀外 · 夜半",
+      "speaker": "旁白",
+      "lines": [
+        "他坐了一刻，把碗放在階上就走了。碗底壓著一枚碎銀。",
+        "銀子很涼，像是從很遠的地方帶回來的。"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.money", "value": 2 },
+        { "op": "journal", "text": "陪灰袍人坐到半夜，他留下一枚碎銀。" }
+      ],
+      "next": null
     }
   }
 }

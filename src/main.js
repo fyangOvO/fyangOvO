@@ -18,7 +18,8 @@ const STAT_LABELS = {
   insight: '悟性',
   body: '體魄',
   money: '銀錢',
-  fame: '聲望'
+  fame: '聲望',
+  exp: '真氣'
 };
 
 let game = null;
@@ -70,6 +71,7 @@ function renderState(view) {
   bar.append(fill);
   el.state.append(bar);
 
+  el.state.append(statRow(STAT_LABELS.exp, `${p.exp || 0}`));
   el.state.append(statRow(STAT_LABELS.insight, p.insight));
   el.state.append(statRow(STAT_LABELS.body, p.body));
   el.state.append(statRow(STAT_LABELS.money, `${p.money} 文`));

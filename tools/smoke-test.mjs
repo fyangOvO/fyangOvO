@@ -1136,6 +1136,122 @@ check('牆上的告示：讀完留下 notice_read，與「書名畫押」互相�
   assert(g.state.journal.some((j) => j.text.includes('書名畫押')), '沒有留下告示那行小字');
 });
 
+console.log('\n[19] 半山觀：由凡人走到融合');
+
+/** 反覆閉關，直到破境成功或次數用盡。 */
+function breakthrough(g, choiceId, target, budget = 40) {
+  for (let i = 0; i < budget; i += 1) {
+    if (g.state.mode === 'story') drain(g);
+    if (g.state.player.realm === target) return true;
+    g.doActivity('sect_break');
+    const ids = g.view().choices.map((c) => c.id);
+    if (!ids.includes(choiceId)) {
+      drain(g);
+      return false;
+    }
+    g.choose(choiceId);
+    drain(g);
+  }
+  return g.state.player.realm === target;
+}
+
+check('讀過告示才上得去半山觀；入觀當夜第一次感到熱', () => {
+  const g = makeGame(memoryStorage(), 20261214);
+  drain(g);
+  assert(g.state.player.exp === 0, '新檔真氣不該有值');
+  assert(g.activityList().find((a) => a.id === 'sect_join').enabled === false, '沒讀告示就能上山');
+  assert(g.activityList().find((a) => a.id === 'sect_sit').enabled === false, '沒入觀就能打坐');
+
+  g.state.flags.notice_read = true;
+  assert(g.activityList().find((a) => a.id === 'sect_join').enabled === true, '讀了告示仍上不去');
+
+  g.doActivity('sect_join');
+  assert(g.view().scene.includes('觀門'), '沒有到觀門，scene=' + g.view().scene);
+  drain(g);
+  assert(g.state.flags.sect_joined === true, '沒有留下 sect_joined');
+  assert(g.state.player.exp === 6, '第一夜應得 6 點真氣，實際 ' + g.state.player.exp);
+  assert(g.state.player.realm.includes('凡人'), '入觀就改境界不對：' + g.state.player.realm);
+  assert(g.activityList().find((a) => a.id === 'sect_sit').enabled === true, '入觀後不能打坐');
+  assert(g.state.journal.some((j) => j.text.includes('腰後有一點熱')), '沒有寫進見聞');
+});
+
+check('觀中打坐：一日 4 點真氣、2 點氣血', () => {
+  const g = makeGame(memoryStorage(), 20261215);
+  drain(g);
+  g.state.flags.sect_joined = true;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 50;
+  const exp = g.state.player.exp;
+  const hp = g.state.player.hp;
+  g.doActivity('sect_sit');
+  if (g.state.mode === 'story') drain(g);
+  assert(g.state.player.exp - exp === 4, '打坐真氣不對：' + (g.state.player.exp - exp));
+  assert(hp - g.state.player.hp === 2, '打坐氣血消耗不對：' + (hp - g.state.player.hp));
+});
+
+check('三關依次可破：凡人 → 筑基 → 开光 → 融合', () => {
+  const g = makeGame(memoryStorage(), 20261216);
+  drain(g);
+  g.state.flags.sect_joined = true;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+  const hpMax0 = g.state.player.hpMax;
+  const insight0 = g.state.player.insight;
+
+  assert(g.activityList().find((a) => a.id === 'sect_break').enabled === false, '真氣不足就能閉關');
+
+  g.state.player.exp = 40;
+  assert(g.activityList().find((a) => a.id === 'sect_break').enabled === true, '真氣夠了還不能閉關');
+  assert(breakthrough(g, 'break_zhuji', '筑基'), '七日沒能筑基，停在 ' + g.state.player.realm);
+  assert(g.state.flags.realm_zhuji === true, '沒有留下 realm_zhuji');
+  assert(g.state.player.hpMax - hpMax0 === 20, '筑基氣血上限不對：+' + (g.state.player.hpMax - hpMax0));
+
+  g.state.player.exp = 120;
+  assert(breakthrough(g, 'break_kaiguang', '开光'), '三夜沒能开光，停在 ' + g.state.player.realm);
+  assert(g.state.flags.realm_kaiguang === true, '沒有留下 realm_kaiguang');
+  assert(g.state.player.hpMax - hpMax0 === 50, '开光氣血上限不對：+' + (g.state.player.hpMax - hpMax0));
+
+  g.state.player.exp = 300;
+  assert(breakthrough(g, 'break_ronghe', '融合'), '一夜沒能融合，停在 ' + g.state.player.realm);
+  assert(g.state.flags.realm_ronghe === true, '沒有留下 realm_ronghe');
+  assert(g.state.flags.fusion_done === true, '沒有走完融合的收束節點');
+  assert(g.state.player.hpMax - hpMax0 === 100, '融合氣血上限不對：+' + (g.state.player.hpMax - hpMax0));
+  assert(g.state.player.insight - insight0 >= 7, '悟性沒有隨破境成長：' + (g.state.player.insight - insight0));
+  assert(g.state.journal.some((j) => j.text.includes('氣與身合')), '見聞沒有記下融合');
+  assert(g.activityList().find((a) => a.id === 'sect_break').enabled === false, '融合之後還能閉關');
+});
+
+check('境界不夠時不能越級閉關', () => {
+  const g = makeGame(memoryStorage(), 20261217);
+  drain(g);
+  g.state.flags.sect_joined = true;
+  g.state.player.exp = 300;
+  g.doActivity('sect_break');
+  const ids = g.view().choices.map((c) => c.id);
+  assert(ids.includes('break_zhuji'), '凡人時沒有筑基那條路');
+  assert(!ids.includes('break_kaiguang'), '凡人就能直接开光');
+  assert(!ids.includes('break_ronghe'), '凡人就能直接融合');
+  drain(g);
+});
+
+check('存讀檔保留真氣與境界', () => {
+  const store = memoryStorage();
+  const g = makeGame(store, 20261218);
+  drain(g);
+  g.state.flags.sect_joined = true;
+  g.state.player.exp = 137;
+  g.state.player.realm = '筑基';
+  g.state.player.hpMax = 120;
+  g.state.flags.realm_zhuji = true;
+  g.save();
+
+  const g2 = new Game({ dialogue, events, storage: store });
+  assert(g2.load().ok, '讀檔失敗');
+  assert(g2.state.player.exp === 137, '真氣沒有還原：' + g2.state.player.exp);
+  assert(g2.state.player.realm === '筑基', '境界沒有還原：' + g2.state.player.realm);
+  assert(g2.activityList().find((a) => a.id === 'sect_sit').enabled === true, '讀檔後不能打坐');
+});
+
 const total = passed + failures.length;console.log(`\n${'─'.repeat(46)}`);
 console.log(`冒煙測試：${passed}/${total} 通過`);
 if (failures.length) {

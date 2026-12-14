@@ -39,6 +39,13 @@
 - payload `{ version, savedAt, state }`，`SAVE_VERSION = 2`；版本不符或 `isValidState` 失敗即拒讀並回退 `.bak`。
 - 讀檔只還原 `nodeId`，不重跑該節點 `onEnter`（避免屬性重複結算）。
 
+玩家狀態欄位（`state.player`）：`name age realm hp hpMax insight body money fame exp`。
+新增欄位必須同步 `createInitialState`，否則 `validate-dialogue.mjs` 會拒收指向該路徑的 `set/add`。
+
+境界階梯：`凡人 · 淬體` → `筑基` → `开光` → `融合`（再往上留 `心动`）。
+- 破境用 `realm` op，同時寫 `flags.realm_zhuji` / `realm_kaiguang` / `realm_ronghe`。
+- 真氣門檻 40 / 120 / 300，只寫在 `sect_break_1` 的 `choice.expr`，不要在別處複製第二份判斷。
+
 ## 設計 token（`src/style.css` 的 `:root`，不改值）
 
 ```

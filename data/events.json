@@ -254,6 +254,59 @@
         { "op": "log", "text": "走到青石鎮，腳底又起泡。" }
       ],
       "journal": "又去了一趟青石鎮。"
+    },
+    {
+      "id": "sect_join",
+      "label": "上半山觀",
+      "hint": "聽說山腰有個不收錢的老道",
+      "expr": "flags.sect_joined != true && (flags.name_signed == true || flags.notice_read == true)",
+      "effects": [],
+      "node": "sect_1"
+    },
+    {
+      "id": "sect_sit",
+      "label": "觀中打坐",
+      "hint": "照卷上做，腰挺直",
+      "expr": "flags.sect_joined == true",
+      "effects": [
+        { "op": "add", "path": "player.exp", "value": 4 },
+        { "op": "add", "path": "player.hp", "value": -2 },
+        { "op": "journal", "text": "在柴房坐了一日，氣比昨日清楚一點。" }
+      ],
+      "eventChance": 0.35
+    },
+    {
+      "id": "sect_chores",
+      "label": "觀裡雜役",
+      "hint": "挑水、劈柴、掃階，換三餐與幾文錢",
+      "expr": "flags.sect_joined == true",
+      "effects": [
+        { "op": "add", "path": "player.money", "value": 3 },
+        { "op": "add", "path": "player.exp", "value": 2 },
+        { "op": "add", "path": "player.hp", "value": -3 },
+        { "op": "journal", "text": "挑了一日水，掃了三遍階。" }
+      ],
+      "eventChance": 0.3
+    },
+    {
+      "id": "sect_listen",
+      "label": "聽玄靜講氣",
+      "hint": "他一天只說幾句，聽不聽得懂另說",
+      "expr": "flags.sect_joined == true && player.insight < 20",
+      "effects": [
+        { "op": "add", "path": "player.insight", "value": 1 },
+        { "op": "add", "path": "player.exp", "value": 3 },
+        { "op": "journal", "text": "在窗下聽玄靜講氣，聽懂半句。" }
+      ],
+      "eventChance": 0.3
+    },
+    {
+      "id": "sect_break",
+      "label": "閉關衝關",
+      "hint": "後院空屋，真氣夠了才推得開（40 / 120 / 300）",
+      "expr": "flags.sect_joined == true && player.exp >= 40 && player.realm != '融合'",
+      "effects": [],
+      "node": "sect_break_1"
     }
   ],
   "events": [
@@ -675,6 +728,45 @@
       "expr": "flags.name_signed == true && season == '冬' && (!flags.name_summon_day || flags.name_summon_day + 20 < day)",
       "node": "evt_name_summon",
       "journal": "村正拿著紙來點名。"
+    },
+    {
+      "id": "sect_lamp",
+      "title": "長明燈",
+      "weight": 8,
+      "pool": [
+        "sect_sit",
+        "sect_chores"
+      ],
+      "expr": "flags.sect_joined == true && !flags.sect_lamp_seen",
+      "node": "sect_lamp",
+      "journal": "玄靜讓你擦長明燈的燈罩。"
+    },
+    {
+      "id": "sect_wound",
+      "title": "阿礫的手",
+      "weight": 8,
+      "pool": ["sect_chores"],
+      "expr": "flags.sect_joined == true && day > 12",
+      "node": "sect_wound",
+      "journal": "阿礫劈柴傷了手。"
+    },
+    {
+      "id": "sect_master",
+      "title": "窗下的七包藥",
+      "weight": 7,
+      "pool": ["sect_listen"],
+      "expr": "flags.sect_joined == true && day > 25",
+      "node": "sect_master",
+      "journal": "玄靜在窗下分藥，七包都不是給自己的。"
+    },
+    {
+      "id": "sect_visitor",
+      "title": "夜半敲門",
+      "weight": 5,
+      "pool": ["sect_sit", "rest"],
+      "expr": "flags.realm_kaiguang == true && flags.sect_visitor_seen != true",
+      "node": "sect_visitor",
+      "journal": "夜半有人敲門，只要一碗熱水。"
     }
   ]
 }
