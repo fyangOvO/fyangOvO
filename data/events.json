@@ -327,6 +327,40 @@
       "expr": "flags.sect_joined == true && player.exp >= 40 && player.realm != '灵寂'",
       "effects": [],
       "node": "sect_break_1"
+    },
+    {
+      "id": "ask_breath",
+      "label": "上山問那口氣",
+      "hint": "夜裡多出來的那一口，去問玄靜",
+      "expr": "flags.breath_heard == true && flags.breath_master_seen != true",
+      "effects": [{ "op": "add", "path": "player.hp", "value": -3 }],
+      "node": "breath_master"
+    },
+    {
+      "id": "tune_breath",
+      "label": "調息",
+      "hint": "數自己的呼吸，數到它合上；急不得，也躲不得",
+      "expr": "flags.breath_method == true && flags.breath_settled != true",
+      "effects": [
+        { "op": "add", "path": "player.exp", "value": 3 },
+        { "op": "add", "path": "player.hp", "value": -2 },
+        { "op": "add", "path": "flags.breath_tries", "value": 1 },
+        {
+          "op": "if",
+          "expr": "flags.breath_tries >= 5",
+          "then": [
+            { "op": "set", "path": "flags.breath_settled", "value": true },
+            { "op": "add", "path": "player.exp", "value": 5 },
+            { "op": "add", "path": "player.insight", "value": 5 },
+            { "op": "add", "path": "player.hpMax", "value": 5 },
+            { "op": "log", "text": "數到第五夜，那口氣終於跟你的一起進、一起出。" },
+            { "op": "journal", "text": "第五夜，兩口氣合上一回。現在只聽見一口。" }
+          ],
+          "else": [{ "op": "log", "text": "數到一百二十，它還慢半拍。" }]
+        }
+      ],
+      "journal": "夜裡調息，數自己的呼吸。",
+      "eventChance": 0.25
     }
   ],
   "events": [
@@ -837,6 +871,16 @@
       "expr": "day >= 20 && flags.plague_done != true",
       "node": "plague_1",
       "journal": "村裡起了熱病。"
+    },
+    {
+      "id": "breath_heard",
+      "title": "呼吸音",
+      "weight": 8,
+      "pool": ["rest", "sect_sit", "meditate"],
+      "once": true,
+      "expr": "day >= 28 && flags.breath_heard != true && (flags.has_scroll == true || flags.ledger_pulse == true)",
+      "node": "breath_1",
+      "journal": "三更醒著，聽見多出來的一口氣。"
     },
     {
       "id": "pilgrim",

@@ -1910,6 +1910,12 @@
           "next": "ledger_1"
         },
         {
+          "id": "med_pulse2",
+          "text": "讓他再搭一次脈",
+          "expr": "flags.breath_settled == true && flags.breath_pulse_checked != true",
+          "next": "breath_pulse"
+        },
+        {
           "id": "med_ask",
           "text": "問病",
           "expr": "flags.med_met != true && player.money >= 5",
@@ -3332,6 +3338,137 @@
         { "op": "add", "path": "player.fame", "value": 3 },
         { "op": "add", "path": "player.insight", "value": 2 },
         { "op": "journal", "text": "韓六那一行劃掉了。瞎子說：那就好。" }
+      ],
+      "next": null
+    },
+
+    "breath_1": {
+      "scene": "你的屋 · 三更",
+      "speaker": "旁白",
+      "lines": [
+        "三更天，你醒著。或者說，你是被呼吸聲吵醒的。",
+        "自己的呼吸很輕，一進一出，跟平常一樣。",
+        "可在它底下，還有另一口氣。慢半拍，比你的深。"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.breath_heard", "value": true }
+      ],
+      "choices": [
+        { "id": "breath_count", "text": "跟著自己的呼吸數", "next": "breath_count" },
+        { "id": "breath_hold", "text": "屏住氣，聽它還在不在", "next": "breath_hold" },
+        { "id": "breath_lamp", "text": "起來點燈", "next": "breath_lamp" }
+      ]
+    },
+
+    "breath_count": {
+      "scene": "你的屋 · 三更",
+      "speaker": "旁白",
+      "lines": [
+        "一、二、三……你數到七十三。自己的氣一直在數裡。",
+        "那口氣不在。它不跟著數，也不停。慢半拍，一直慢半拍。",
+        "你數到一百，忽然明白：那不是誰在你屋裡。那是你身上多出來的一口。"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.insight", "value": 3 },
+        { "op": "journal", "text": "三更醒著，數到一百。那口氣不是別人的，是我身上多出來的。" }
+      ],
+      "next": null
+    },
+
+    "breath_hold": {
+      "scene": "你的屋 · 三更",
+      "speaker": "旁白",
+      "lines": [
+        "你屏住。胸口開始發痛，耳邊嗡嗡一片。",
+        "那口氣還在。它不需要你。",
+        "鬆開的時候，自己的呼吸亂了，它卻還是那個節奏。"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.hp", "value": -4 },
+        { "op": "add", "path": "player.insight", "value": 2 },
+        { "op": "add", "path": "player.body", "value": 1 },
+        { "op": "journal", "text": "屏氣屏到胸口發痛，那口氣還在。它不需要我。" }
+      ],
+      "next": null
+    },
+
+    "breath_lamp": {
+      "scene": "你的屋 · 三更",
+      "speaker": "旁白",
+      "lines": [
+        "燈芯一亮，屋裡什麼都沒有。窗紙、被褥、你自己的手。",
+        "可燈芯燒得比平常快。一盞油平常燒三夜，這夜燒掉半盞。",
+        "你把燈吹了，躺回去。那口氣還在。"
+      ],
+      "onEnter": [
+        { "op": "add", "path": "player.hp", "value": -2 },
+        { "op": "add", "path": "player.insight", "value": 1 },
+        { "op": "journal", "text": "點燈，屋裡什麼都沒有。燈油卻燒掉半盞。" }
+      ],
+      "next": null
+    },
+
+    "breath_master": {
+      "scene": "半山觀 · 院",
+      "speaker": "旁白",
+      "lines": [
+        "你把夜裡的事說了。玄靜聽完，把手裡的竹匾放下。",
+        "「一個人的氣分兩份，是常有的事。」",
+        "「想得太多，往後看的時候太多，氣就跟著往後退。退出去的那一份，會慢慢有自己的節奏。」"
+      ],
+      "choices": [
+        { "id": "breath_ask_how", "text": "問怎麼收回來", "next": "breath_how" },
+        { "id": "breath_ask_who", "text": "問那口氣是不是別人", "next": "breath_who" },
+        { "id": "breath_leave", "text": "不問了，下山", "next": null }
+      ]
+    },
+
+    "breath_how": {
+      "scene": "半山觀 · 院",
+      "speaker": "旁白",
+      "lines": [
+        "「坐著。數自己的呼吸，數到它跟你合上。合不上就一直數。」",
+        "「不進空屋，不用鑰匙。這種事，急不得，也躲不得。」",
+        "「合上的那天，你只會聽見一口氣。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.breath_master_seen", "value": true },
+        { "op": "set", "path": "flags.breath_method", "value": true },
+        { "op": "add", "path": "player.insight", "value": 2 },
+        { "op": "journal", "text": "玄靜教我數呼吸，數到那口氣跟我合上。" }
+      ],
+      "next": null
+    },
+
+    "breath_who": {
+      "scene": "半山觀 · 院",
+      "speaker": "旁白",
+      "lines": [
+        "「不是你，也不是別人。」他把手在空氣裡比了一下，「是你自己，慢半拍的那一份。」",
+        "「它不會害你。它只是比你記得更多。」",
+        "「你哪天走得太急，它會跟不上。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.breath_master_seen", "value": true },
+        { "op": "set", "path": "flags.breath_method", "value": true },
+        { "op": "add", "path": "player.insight", "value": 3 },
+        { "op": "journal", "text": "玄靜說那口氣是我自己慢半拍的那一份。它比我記得更多。" }
+      ],
+      "next": null
+    },
+
+    "breath_pulse": {
+      "scene": "青石鎮 · 藥鋪",
+      "speaker": "旁白",
+      "lines": [
+        "他把三根手指搭上來，按得比平常久。",
+        "「慢了。」他說，「後面那個不追了？」",
+        "「不是不追。是它也在走。」他把手收回，「你這口氣，現在只有一口了。」"
+      ],
+      "onEnter": [
+        { "op": "set", "path": "flags.breath_pulse_checked", "value": true },
+        { "op": "add", "path": "player.insight", "value": 3 },
+        { "op": "journal", "text": "瞎子再搭脈：慢了。你這口氣，現在只有一口了。" }
       ],
       "next": null
     }

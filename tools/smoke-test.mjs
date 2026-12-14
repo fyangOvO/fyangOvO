@@ -1809,6 +1809,126 @@ check('最後一行是自己：那道炭是他劃的，脈太快', () => {
   assert(g.state.journal.some((j) => j.text.includes('後頭追')), '見聞沒有記下那句');
 });
 
+console.log('\n[25] 呼吸音：慢半拍的那一口');
+
+check('呼吸音只在第 28 日後、練過氣或摸過脈的人身上出現', () => {
+  const evt = events.events.find((e) => e.id === 'breath_heard');
+  assert(evt, '找不到呼吸音事件');
+  assert(evt.once === true, '呼吸音不是一次性事件');
+  assert(evt.expr.includes('day >= 28'), '呼吸音沒有天數門檻');
+
+  const g = makeGame(memoryStorage(), 20270401);
+  drain(g);
+  g.state.day = 30;
+  g.state.flags.has_scroll = false;
+  g.state.flags.ledger_pulse = false;
+  assert(testExpr(evt.expr, g.state, g.rng) === false, '沒練過氣、沒摸過脈也能聽見');
+  g.state.flags.has_scroll = true;
+  assert(testExpr(evt.expr, g.state, g.rng) === true, '拿著殘卷卻聽不見');
+
+  const h = makeGame(memoryStorage(), 20270402);
+  drain(h);
+  h.state.day = 30;
+  h.state.flags.ledger_pulse = true;
+  assert(testExpr(evt.expr, h.state, h.rng) === true, '瞎子摸過脈卻聽不見');
+  h.state.day = 20;
+  assert(testExpr(evt.expr, h.state, h.rng) === false, '還沒到日子就聽見');
+});
+
+check('夜裡三種反應：數 / 屏 / 點燈，代價各不同', () => {
+  const a = makeGame(memoryStorage(), 20270403);
+  drain(a);
+  a.state.player.insight = 5;
+  a._enter('breath_1', true);
+  assert(a.state.flags.breath_heard === true, '沒有留下 breath_heard');
+  a.choose('breath_count');
+  assert(a.state.player.insight === 8, '數呼吸的悟性不對：' + a.state.player.insight);
+  assert(a.state.journal.some((j) => j.text.includes('多出來')), '見聞沒有記下多出來的那口');
+
+  const b = makeGame(memoryStorage(), 20270404);
+  drain(b);
+  b.state.player.insight = 5;
+  b.state.player.body = 0;
+  b._enter('breath_1', true);
+  const hp0 = b.state.player.hp;
+  b.choose('breath_hold');
+  assert(hp0 - b.state.player.hp === 4, '屏氣的氣血代價不對');
+  assert(b.state.player.body === 1, '屏氣沒有加體魄');
+
+  const c = makeGame(memoryStorage(), 20270405);
+  drain(c);
+  c.state.player.insight = 5;
+  c._enter('breath_1', true);
+  const hp3 = c.state.player.hp;
+  c.choose('breath_lamp');
+  assert(hp3 - c.state.player.hp === 2, '點燈的代價不對');
+  assert(c.state.player.insight === 6, '點燈的悟性不對');
+});
+
+check('上山問那口氣：玄靜兩種說法都給出調息的法子', () => {
+  const g = makeGame(memoryStorage(), 20270406);
+  drain(g);
+  g.state.flags.breath_heard = true;
+  assert(g.activityList().find((a) => a.id === 'ask_breath').enabled === true, '聽見了卻不能上山問');
+  assert(g.activityList().find((a) => a.id === 'tune_breath').enabled === false, '還沒問就會調息');
+
+  g.doActivity('ask_breath');
+  assert(g.state.nodeId === 'breath_master', '沒有走到玄靜面前');
+  g.choose('breath_ask_how');
+  assert(g.state.flags.breath_method === true, '問了卻沒拿到法子');
+  drain(g);
+  assert(g.activityList().find((a) => a.id === 'ask_breath').enabled === false, '問完還能再問');
+  assert(g.activityList().find((a) => a.id === 'tune_breath').enabled === true, '拿到法子卻不能調息');
+});
+
+check('調息五次合上：真氣累積，第五夜兩口氣合成一口', () => {
+  const g = makeGame(memoryStorage(), 20270407);
+  drain(g);
+  g.state.flags.breath_method = true;
+  g.state.player.hpMax = 999999;
+  g.state.player.hp = 999999;
+  const exp0 = g.state.player.exp;
+  const insight0 = g.state.player.insight;
+  const hpMax0 = g.state.player.hpMax;
+
+  for (let i = 0; i < 4; i += 1) {
+    g.doActivity('tune_breath');
+    drain(g);
+  }
+  assert(g.state.flags.breath_tries === 4, '前四次沒有計數：' + g.state.flags.breath_tries);
+  assert(g.state.flags.breath_settled !== true, '第四次就合上了');
+  assert(g.state.player.exp - exp0 === 12, '前四次真氣不對：+' + (g.state.player.exp - exp0));
+
+  const insight4 = g.state.player.insight;
+  const hpMax4 = g.state.player.hpMax;
+  g.doActivity('tune_breath');
+  assert(g.state.flags.breath_settled === true, '第五次沒有合上');
+  assert(g.state.player.exp - exp0 >= 17, '五次真氣總量不對：+' + (g.state.player.exp - exp0));
+  assert(g.state.player.insight - insight4 === 5, '合上的悟性不對：+' + (g.state.player.insight - insight4));
+  assert(g.state.player.hpMax - hpMax4 === 5, '合上的氣血上限不對：+' + (g.state.player.hpMax - hpMax4));
+  assert(g.state.journal.some((j) => j.text.includes('只聽見一口')), '見聞沒有記下合上');
+  drain(g);
+  assert(g.activityList().find((a) => a.id === 'tune_breath').enabled === false, '合上之後還能調息');
+});
+
+check('合上之後，瞎子再搭一次脈說「只有一口了」', () => {
+  const g = makeGame(memoryStorage(), 20270408);
+  drain(g);
+  g.state.flags.town_day = true;
+  g._enter('town_med', true);
+  assert(!g.view().choices.some((c) => c.id === 'med_pulse2'), '還沒合上就多出搭脈那條');
+
+  g.state.flags.breath_settled = true;
+  g.state.player.insight = 5;
+  g._enter('town_med', true);
+  assert(g.view().choices.some((c) => c.id === 'med_pulse2'), '合上了卻沒有搭脈那條');
+  g.choose('med_pulse2');
+  assert(g.state.nodeId === 'breath_pulse', '沒有走到櫃前搭脈');
+  assert(g.state.player.insight === 8, '搭脈的悟性不對');
+  assert(g.state.flags.breath_pulse_checked === true, '沒有記下搭過脈');
+  g.advance();
+});
+
 const total = passed + failures.length;console.log(`\n${'─'.repeat(46)}`);
 console.log(`冒煙測試：${passed}/${total} 通過`);
 if (failures.length) {
